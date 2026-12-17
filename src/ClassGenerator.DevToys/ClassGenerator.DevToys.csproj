@@ -37,8 +37,7 @@
   <ItemGroup>
     <!-- The API version must be <= the installed DevToys version (2.0.9 here). -->
     <PackageReference Include="DevToys.Api" Version="2.0.9-preview" />
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.2.0" />
-  </ItemGroup>
+     </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="ClassGenerator.DevToys.Tests" />
