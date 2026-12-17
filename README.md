@@ -1,2 +1,135 @@
-# ClassGenerator
-A simple class generator form a json or a csv file
+# ClassGenerator — DevToys extension
+
+🇬🇧 English · [🇫🇷 Français](#français)
+
+Paste a **JSON, CSV or XML** document and instantly get the matching classes, structs or interfaces in
+**C#, Go, Java, Python, Rust or TypeScript**, with optional **parsing code**, for [DevToys 2](https://devtoys.app).
+The extension is available in **English and French** (it follows the DevToys language).
+
+```json
+{ "id": 1, "name": "Ada", "email": null, "orders": [{ "total": 9.5, "paid": true }] }
+```
+
+```csharp
+public class Root
+{
+    [JsonPropertyName("id")]
+    public int Id { get; set; }
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("email")]
+    public JsonElement? Email { get; set; }
+
+    [JsonPropertyName("orders")]
+    public List<Order> Orders { get; set; } = new();
+}
+```
+
+## Features
+
+- **Sources**: JSON (comments and trailing commas tolerated), CSV with a header row (separator `,` `;` tab `|`,
+  detected automatically), XML (attributes, text, repeated elements).
+- **Targets** and libraries used by the parsing code:
+
+  | Language   | Generated types                 | JSON                | CSV                       | XML                          |
+  |------------|---------------------------------|---------------------|---------------------------|------------------------------|
+  | C#         | classes with attributes         | System.Text.Json    | CsvHelper                 | XmlSerializer                |
+  | Go         | structs with tags               | encoding/json       | encoding/csv              | encoding/xml                 |
+  | Java 16+   | records (Jackson annotations)   | jackson-databind    | jackson-dataformat-csv    | jackson-dataformat-xml       |
+  | Python 3.9+| dataclasses                     | json                | csv                       | xml.etree.ElementTree        |
+  | Rust       | structs deriving serde          | serde_json          | csv                       | quick-xml                    |
+  | TypeScript | interfaces                      | JSON.parse          | built-in RFC 4180 parser  | DOMParser                    |
+
+- **Type inference over every sample**: `int` / `long` / `double` / `bool` / `string`, nested classes,
+  lists, optional fields (key missing or `null` in one sample), values like `007` kept as text.
+- **Naming**: identifiers follow each language's conventions (`first name` → `FirstName`, `first_name`, `firstName`),
+  keywords are escaped, list item classes are singularized (`orders` → `Order`).
+- **Smart detection**: copy JSON, XML or a CSV table, DevToys suggests the tool and prefills it.
+- **Command line**: see below.
+
+## Command line
+
+```bash
+devtoys.cli classgen --file users.json --language python --parser
+cat orders.csv | devtoys.cli cg -l go -o orders.go
+devtoys.cli cg --input "{\"id\": 1}" -l ts --root User
+```
+
+| Option              | Description                                                                  |
+|---------------------|------------------------------------------------------------------------------|
+| `--input`, `-i`     | Source document as text.                                                     |
+| `--file`, `-f`      | Source file. Without `--input` / `--file`, the standard input is read.       |
+| `--language`, `-l`  | `csharp`, `go`, `java`, `python`, `rust`, `typescript` (or `cs`, `py`, `rs`, `ts`). |
+| `--format`          | `auto` (default), `json`, `csv`, `xml`.                                      |
+| `--delimiter`, `-d` | `auto` (default), `comma`, `semicolon`, `tab`, `pipe` or the character.      |
+| `--root`, `-r`      | Root class name.                                                             |
+| `--parser`, `-p`    | Also generate the parsing code.                                              |
+| `--output`, `-o`    | Write the code to a file instead of the standard output.                     |
+
+Exit codes: `0` success, `1` invalid option or document, `2` unexpected error.
+
+## Known limitations
+
+- XML namespaces are ignored (only local names are kept).
+- C# / XmlSerializer cannot make attributes nullable: a missing attribute gets its default value.
+- Structurally identical objects under different keys produce distinct classes.
+
+## Installation
+
+Download the `.nupkg` from the GitHub releases (or the build artifacts), then in DevToys:
+**Manage extensions** → **Install an extension** → choose the file → restart DevToys.
+
+## Development
+
+```bash
+dotnet build ClassGenerator.DevToys.sln
+dotnet test ClassGenerator.DevToys.sln
+dotnet pack src/ClassGenerator.DevToys/ClassGenerator.DevToys.csproj -c Release -o artifacts
+```
+
+To debug, set the `DevToysGuiDebugEntryPoint` (and `DevToysCliDebugEntryPoint`) environment variables to the
+DevToys executables, then use the **DevToys GUI** / **DevToys CLI** profiles (Visual Studio) or the
+**Lancer DevToys Debug** configurations (VS Code).
+
+```text
+src/ClassGenerator.DevToys/
+├── Core/            business logic: readers (JSON/CSV/XML), schema inference, one generator per language
+├── Data/            file access (IFileStorageService) used by the CLI
+├── Models/          requests, results, schema and document tree
+├── Resources/       Strings.resx (English) and Strings.fr.resx (French)
+├── SmartDetection/  CSV clipboard detector
+├── UI/              GUI tool and CLI command
+└── Utils/           constants, exception, logging
+```
+
+---
+
+## Français
+
+Collez un document **JSON, CSV ou XML** et obtenez instantanément les classes, structures ou interfaces correspondantes
+en **C#, Go, Java, Python, Rust ou TypeScript**, avec en option le **code de parsing**, pour [DevToys 2](https://devtoys.app).
+L'extension est disponible en **anglais et en français** (elle suit la langue de DevToys).
+
+### Fonctionnalités
+
+- **Sources** : JSON (commentaires et virgules finales tolérés), CSV avec ligne d'en-tête (séparateur `,` `;` tabulation `|`
+  détecté automatiquement), XML (attributs, texte, éléments répétés).
+- **Cibles** : C#, Go, Java 16+, Python 3.9+, Rust, TypeScript, avec les bibliothèques indiquées dans le tableau ci-dessus.
+- **Inférence de types sur tous les échantillons** : entiers 32/64 bits, décimaux, booléens, chaînes, classes imbriquées,
+  listes, champs optionnels (clé absente ou `null`), valeurs comme `007` conservées en texte.
+- **Nommage** selon les conventions de chaque langage, mots-clés échappés, classes d'éléments de liste au singulier.
+- **Détection intelligente** : copiez du JSON, du XML ou un tableau CSV, DevToys propose l'outil et le pré-remplit.
+- **Ligne de commande** : `devtoys.cli classgen` (alias `cg`), mêmes options que ci-dessus.
+
+### Limites connues
+
+- Les espaces de noms XML sont ignorés (seuls les noms locaux sont conservés).
+- En C#, XmlSerializer ne gère pas les attributs nullables : un attribut absent prend sa valeur par défaut.
+- Des objets de même structure sous des clés différentes donnent des classes distinctes.
+
+### Installer l'extension
+
+Téléchargez le `.nupkg` (releases GitHub ou artefacts du CI), puis dans DevToys :
+**Gérer les extensions** → **Installer une extension** → choisissez le fichier → redémarrez DevToys.

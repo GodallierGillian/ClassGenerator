@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Lancer DevToys Debug",
+            "type": "coreclr",
+            "request": "launch",
+            "program": "${env:DevToysGuiDebugEntryPoint}",
+            "env": {
+                "EXTRAPLUGIN": "${workspaceFolder}/src/ClassGenerator.DevToys/bin/Debug/net8.0"
+            },
+            "preLaunchTask": "build"
+        },
+        {
+            "name": "Lancer DevToys CLI Debug",
+            "type": "coreclr",
+            "request": "launch",
+            "program": "${env:DevToysCliDebugEntryPoint}",
+            "args": ["classgen", "--input", "{\"id\": 1, \"name\": \"Ada\", \"tags\": [\"x\"]}", "--language", "python", "--parser"],
+            "console": "integratedTerminal",
+            "env": {
+                "EXTRAPLUGIN": "${workspaceFolder}/src/ClassGenerator.DevToys/bin/Debug/net8.0"
+            },
+            "preLaunchTask": "build"
+        }
+    ]
+}
