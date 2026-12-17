@@ -1,0 +1,130 @@
+name: Build DevToys Plugin
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+  release:
+    types: [published]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SOLUTION_PATH: ./ClassGenerator.DevToys.sln
+  PROJECT_PATH: ./src/ClassGenerator.DevToys/ClassGenerator.DevToys.csproj
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Checkout
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      # 2. Setup .NET
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      # 3. Get project version & artifact suffix
+      - name: Get version
+        id: meta
+        shell: bash
+        run: |
+          VERSION=$(dotnet msbuild "$PROJECT_PATH" -getProperty:PackageVersion -nologo)
+          if [ -z "$VERSION" ]; then
+            VERSION=$(dotnet msbuild "$PROJECT_PATH" -getProperty:Version -nologo)
+          fi
+
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+
+          if [ -z "$VERSION" ]; then
+            echo "Unable to determine project version!"
+            exit 1
+          fi
+
+          # Déterminer le nom final et la rétention selon l'événement
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            FINAL_NAME="ClassGenerator.v${VERSION}-main.nupkg"
+            RETENTION=45
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/develop" ]; then
+            FINAL_NAME="ClassGenerator.v${VERSION}-develop.nupkg"
+            RETENTION=20
+          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            FINAL_NAME="ClassGenerator.v${VERSION}-MR${{ github.event.pull_request.number }}.nupkg"
+            RETENTION=7
+          elif [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            FINAL_NAME="ClassGenerator.v${VERSION}.nupkg"
+            RETENTION=90
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "final_name=$FINAL_NAME" >> "$GITHUB_OUTPUT"
+          echo "retention=$RETENTION" >> "$GITHUB_OUTPUT"
+          echo "Detected version: $VERSION -> $FINAL_NAME"
+
+      # 4. Restore dependencies (extension + tests)
+      - name: Restore dependencies
+        run: dotnet restore "$SOLUTION_PATH"
+
+      # 5. Check deprecated dependencies (non-blocking)
+      - name: Check deprecated dependencies
+        continue-on-error: true
+        shell: bash
+        run: |
+          echo "Checking deprecated NuGet dependencies..."
+          dotnet list "$PROJECT_PATH" package --deprecated \
+            || echo "::warning::Unable to complete deprecated dependency check."
+
+      # 6. Build (extension + tests)
+      - name: Build
+        run: |
+          dotnet build "$SOLUTION_PATH" \
+            --configuration Release \
+            --no-restore
+
+      # 7. Unit tests
+      - name: Test
+        run: |
+          dotnet test "$SOLUTION_PATH" \
+            --configuration Release \
+            --no-build \
+            --logger "console;verbosity=normal"
+
+      # 8. Pack DevToys extension & rename output
+      - name: Pack DevToys extension
+        shell: bash
+        run: |
+          dotnet pack "$PROJECT_PATH" \
+            --configuration Release \
+            --no-build \
+            --output ./artifacts \
+            -p:PackageVersion=${{ steps.meta.outputs.version }}
+          
+          # Renomme le .nupkg généré avec le nom souhaité pour l'artefact
+          mv artifacts/*.nupkg "artifacts/${{ steps.meta.outputs.final_name }}"
+
+      # 9. Upload direct .nupkg artifact (without zip)
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/${{ steps.meta.outputs.final_name }}
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+          retention-days: ${{ steps.meta.outputs.retention }}

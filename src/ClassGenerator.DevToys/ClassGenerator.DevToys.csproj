@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- DevToys 2.x runs on .NET 8: the extension must target net8.0 to be loaded. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <NoWarn>$(NoWarn);NU5104</NoWarn>
+    <RootNamespace>ClassGenerator</RootNamespace>
+    <AssemblyName>ClassGenerator</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Only the default (English) and French translations are shipped. -->
+    <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>
+    <!-- The repository uses SHA-256 object ids, which SourceLink cannot read: the repository URL is set by hand below. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+
+  <!-- NuGet package, installable from DevToys > Manage extensions > Install an extension. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>ClassGenerator.DevToys</PackageId>
+    <Version>0.0.1</Version>
+    <Title>ClassGenerator - JSON / CSV / XML to code</Title>
+    <Authors>gillian.godallier</Authors>
+    <Description>DevToys extension (English / French): paste a JSON, CSV or XML document to generate the matching classes, structs or interfaces in C#, Go, Java, Python, Rust or TypeScript, with optional parsing code. Also available from the DevToys CLI.</Description>
+    <PackageTags>devtoys-app json csv xml code-generator classes models dto csharp typescript go python rust java</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+    <RepositoryUrl>https://github.com/GodallierGillian/ClassGenerator</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The API version must be <= the installed DevToys version (2.0.9 here). -->
+    <PackageReference Include="DevToys.Api" Version="2.0.9-preview" />
+     </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ClassGenerator.DevToys.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Strongly typed accessor (ClassGenerator.Resources.Strings) generated at build time from the default resx. -->
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>ClassGenerator.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Strings.fr.resx">
+      <DependentUpon>Strings.resx</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
+    <None Include="..\..\assets\icon.png" Pack="true" PackagePath="\" Link="icon.png" />
+  </ItemGroup>
+
+</Project>

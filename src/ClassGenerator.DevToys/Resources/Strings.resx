@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ShortDisplayTitle" xml:space="preserve">
+    <value>Class generator</value>
+    <comment>Tool name in the DevToys menu.</comment>
+  </data>
+  <data name="LongDisplayTitle" xml:space="preserve">
+    <value>Class generator (JSON / CSV / XML to code)</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Paste a JSON, CSV or XML document to generate the matching classes, structs or interfaces in C#, Go, Java, Python, Rust or TypeScript, with optional parsing code.</value>
+  </data>
+  <data name="AccessibleName" xml:space="preserve">
+    <value>JSON, CSV and XML to code class generator</value>
+  </data>
+  <data name="SearchKeywords" xml:space="preserve">
+    <value>json csv xml class model dto struct interface record dataclass generator quicktype csharp c# typescript go golang python rust java parser deserialize schema</value>
+  </data>
+  <data name="Configuration_Title" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="Language_Title" xml:space="preserve">
+    <value>Target language</value>
+  </data>
+  <data name="Language_Description" xml:space="preserve">
+    <value>Language of the generated code.</value>
+  </data>
+  <data name="Parser_Title" xml:space="preserve">
+    <value>Parsing code</value>
+  </data>
+  <data name="Parser_Description" xml:space="preserve">
+    <value>Also generate the code that reads a document into these classes (standard library or the usual library of each language).</value>
+  </data>
+  <data name="InputOptions_Title" xml:space="preserve">
+    <value>Input options</value>
+  </data>
+  <data name="InputOptions_Description" xml:space="preserve">
+    <value>Source format, CSV separator and root class name.</value>
+  </data>
+  <data name="Format_Title" xml:space="preserve">
+    <value>Source format</value>
+  </data>
+  <data name="Format_Auto" xml:space="preserve">
+    <value>Auto-detect</value>
+  </data>
+  <data name="Delimiter_Title" xml:space="preserve">
+    <value>CSV separator</value>
+  </data>
+  <data name="Delimiter_Description" xml:space="preserve">
+    <value>Column separator of CSV documents.</value>
+  </data>
+  <data name="Delimiter_Auto" xml:space="preserve">
+    <value>Auto-detect</value>
+  </data>
+  <data name="Delimiter_Comma" xml:space="preserve">
+    <value>Comma ( , )</value>
+  </data>
+  <data name="Delimiter_Semicolon" xml:space="preserve">
+    <value>Semicolon ( ; )</value>
+  </data>
+  <data name="Delimiter_Tab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="Delimiter_Pipe" xml:space="preserve">
+    <value>Vertical bar ( | )</value>
+  </data>
+  <data name="RootName_Title" xml:space="preserve">
+    <value>Root class name</value>
+  </data>
+  <data name="RootName_Description" xml:space="preserve">
+    <value>Leave empty to use "Root" (JSON), "Record" (CSV) or the root element name (XML).</value>
+  </data>
+  <data name="Input_Title" xml:space="preserve">
+    <value>Source document (JSON, CSV or XML)</value>
+  </data>
+  <data name="Output_Title" xml:space="preserve">
+    <value>Generated code</value>
+  </data>
+  <data name="Output_TitleWithDetails" xml:space="preserve">
+    <value>Generated code — {0}, {1} class(es) from {2}</value>
+    <comment>{0} language, {1} number of classes, {2} source format.</comment>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Cannot generate the code</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Unexpected error: {0}</value>
+    <comment>{0} technical message.</comment>
+  </data>
+  <data name="Error_EmptyInput" xml:space="preserve">
+    <value>The document is empty.</value>
+  </data>
+  <data name="Error_InputTooLarge" xml:space="preserve">
+    <value>The document is too large ({0:N0} characters, maximum {1:N0}).</value>
+  </data>
+  <data name="Error_InvalidJson" xml:space="preserve">
+    <value>Invalid JSON: {0}</value>
+    <comment>{0} parser message.</comment>
+  </data>
+  <data name="Error_InvalidXml" xml:space="preserve">
+    <value>Invalid XML: {0}</value>
+    <comment>{0} parser message.</comment>
+  </data>
+  <data name="Error_XmlNoRoot" xml:space="preserve">
+    <value>The XML document has no root element.</value>
+  </data>
+  <data name="Error_CsvEmpty" xml:space="preserve">
+    <value>The CSV document is empty.</value>
+  </data>
+  <data name="Error_CsvHeaderOnly" xml:space="preserve">
+    <value>The CSV document only has a header row: add at least one data row so that the column types can be inferred.</value>
+  </data>
+  <data name="Error_EmptyRootArray" xml:space="preserve">
+    <value>The root array is empty: there is nothing to infer.</value>
+  </data>
+  <data name="Error_InvalidRoot" xml:space="preserve">
+    <value>The root of the document must be an object or an array of objects.</value>
+  </data>
+  <data name="Error_FileNotFound" xml:space="preserve">
+    <value>File not found: {0}</value>
+    <comment>{0} path.</comment>
+  </data>
+  <data name="Error_FileRead" xml:space="preserve">
+    <value>Cannot read '{0}': {1}</value>
+    <comment>{0} path, {1} system message.</comment>
+  </data>
+  <data name="Error_FileWrite" xml:space="preserve">
+    <value>Cannot write '{0}': {1}</value>
+    <comment>{0} path, {1} system message.</comment>
+  </data>
+  <data name="Cli_Description" xml:space="preserve">
+    <value>Generate classes (C#, Go, Java, Python, Rust, TypeScript) from a JSON, CSV or XML document.</value>
+  </data>
+  <data name="Cli_Option_Input" xml:space="preserve">
+    <value>Source document as text.</value>
+  </data>
+  <data name="Cli_Option_File" xml:space="preserve">
+    <value>Path of the source document. Without --input or --file, the document is read from the standard input.</value>
+  </data>
+  <data name="Cli_Option_Language" xml:space="preserve">
+    <value>Target language: csharp (cs), go, java, python (py), rust (rs) or typescript (ts). Default: csharp.</value>
+  </data>
+  <data name="Cli_Option_Format" xml:space="preserve">
+    <value>Source format: auto, json, csv or xml. Default: auto.</value>
+  </data>
+  <data name="Cli_Option_Delimiter" xml:space="preserve">
+    <value>CSV separator: auto, comma, semicolon, tab, pipe or the character itself. Default: auto.</value>
+  </data>
+  <data name="Cli_Option_Root" xml:space="preserve">
+    <value>Name of the root class.</value>
+  </data>
+  <data name="Cli_Option_Parser" xml:space="preserve">
+    <value>Also generate the parsing code.</value>
+  </data>
+  <data name="Cli_Option_Output" xml:space="preserve">
+    <value>File to write the code to (standard output by default).</value>
+  </data>
+  <data name="Cli_FileWritten" xml:space="preserve">
+    <value>Code written to {0}</value>
+    <comment>{0} path.</comment>
+  </data>
+  <data name="Cli_Error_InvalidValue" xml:space="preserve">
+    <value>Invalid value '{0}' for --{1}. Expected: {2}.</value>
+    <comment>{0} value, {1} option, {2} accepted values.</comment>
+  </data>
+  <data name="Cli_Error_InputAndFile" xml:space="preserve">
+    <value>Use either --input or --file, not both.</value>
+  </data>
+  <data name="Cli_Error_NoInput" xml:space="preserve">
+    <value>No document: use --input, --file or pipe it to the standard input.</value>
+  </data>
+</root>

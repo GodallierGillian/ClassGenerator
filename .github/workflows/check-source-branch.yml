@@ -1,0 +1,33 @@
+name: Vérification branche source vers main
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, reopened, synchronize, edited] # 'edited' bloque le changement de cible après ouverture
+
+jobs:
+  check-source:
+    name: Autoriser uniquement develop ou hotfix/*
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier le nom de la branche source
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [[ "$HEAD_REPO" != "$BASE_REPO" ]]; then
+            echo "::error::Les Pull Requests provenant d'un fork externe sont interdites vers main."
+            exit 1
+          fi
+
+          if [[ "$HEAD_REF" != "develop" && "$HEAD_REF" != hotfix/* ]]; then
+            echo "::error::La branche '$HEAD_REF' n'est pas autorisée. Seules 'develop' ou 'hotfix/*' peuvent fusionner dans main."
+            exit 1
+          fi
+
+          echo "Branche source valide : $HEAD_REF"
