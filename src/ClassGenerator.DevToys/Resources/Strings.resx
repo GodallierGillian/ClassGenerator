@@ -41,7 +41,7 @@
     <value>Class generator (JSON / CSV / XML to code)</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Paste a JSON, CSV or XML document to generate the matching classes, structs or interfaces in C#, Go, Java, Python, Rust or TypeScript, with optional parsing code.</value>
+    <value>Turn your data into typed classes.</value>
   </data>
   <data name="AccessibleName" xml:space="preserve">
     <value>JSON, CSV and XML to code class generator</value>
@@ -62,7 +62,7 @@
     <value>Parsing code</value>
   </data>
   <data name="Parser_Description" xml:space="preserve">
-    <value>Also generate the code that reads a document into these classes (standard library or the usual library of each language).</value>
+    <value>Add the code that reads a document into these classes.</value>
   </data>
   <data name="InputOptions_Title" xml:space="preserve">
     <value>Input options</value>
@@ -101,7 +101,7 @@
     <value>Root class name</value>
   </data>
   <data name="RootName_Description" xml:space="preserve">
-    <value>Leave empty to use "Root" (JSON), "Record" (CSV) or the root element name (XML).</value>
+    <value>If empty: "Root" (JSON), "Record" (CSV) or the root element (XML).</value>
   </data>
   <data name="Input_Title" xml:space="preserve">
     <value>Source document (JSON, CSV or XML)</value>
@@ -165,10 +165,10 @@
     <value>Generate classes (C#, Go, Java, Python, Rust, TypeScript) from a JSON, CSV or XML document.</value>
   </data>
   <data name="Cli_Option_Input" xml:space="preserve">
-    <value>Source document as text.</value>
+    <value>Source document as text. To read a pipe, put -i last.</value>
   </data>
   <data name="Cli_Option_File" xml:space="preserve">
-    <value>Path of the source document. Without --input or --file, the document is read from the standard input.</value>
+    <value>Path of the source document.</value>
   </data>
   <data name="Cli_Option_Language" xml:space="preserve">
     <value>Target language: csharp (cs), go, java, python (py), rust (rs) or typescript (ts). Default: csharp.</value>
@@ -200,6 +200,6 @@
     <value>Use either --input or --file, not both.</value>
   </data>
   <data name="Cli_Error_NoInput" xml:space="preserve">
-    <value>No document: use --input, --file or pipe it to the standard input.</value>
+    <value>No document: use --input, --file or a pipe with -i last.</value>
   </data>
 </root>

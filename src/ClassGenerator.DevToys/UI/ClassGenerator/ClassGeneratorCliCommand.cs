@@ -18,7 +18,7 @@ namespace ClassGenerator.UI.ClassGenerator;
 /// Command line version of the generator. Examples:
 /// <code>
 /// devtoys.cli classgen --file users.json --language python --parser
-/// cat orders.csv | devtoys.cli cg -l go -o orders.go
+/// cat orders.csv | devtoys.cli cg -l go -o orders.go -i
 /// devtoys.cli cg --input "{\"id\": 1}" -l ts --root User
 /// </code>
 /// The code is written to the standard output (or to <c>--output</c>), errors to the standard error.
