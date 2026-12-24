@@ -64,6 +64,9 @@ internal sealed class ClassGeneratorPage(IPage page)
         {
             await Expect(Output).ToContainTextAsync(TitlePattern(language));
             await Expect(Output.Locator(".view-lines")).ToContainTextAsync(scenario.ExpectedCode);
+
+            // Monaco first shows plain text ("mtk1"): the other token classes come with the syntax highlighting.
+            await Expect(Output.Locator(".view-lines span[class*='mtk']:not(.mtk1)").First).ToBeVisibleAsync();
         }
 
         await page.EvaluateAsync("() => document.activeElement?.blur()");
@@ -165,7 +168,7 @@ internal sealed class ClassGeneratorPage(IPage page)
     }
 
     /// <summary>
-    /// Waits for the fonts and the transitions, then for the syntax highlighting, which has no observable end.
+    /// Waits for the fonts and the transitions, then for the last repaint, which has no observable end.
     /// </summary>
     private async Task WaitForStableRenderingAsync()
     {

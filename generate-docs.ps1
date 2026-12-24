@@ -96,7 +96,9 @@ if (-not (Test-Path $settingsBackup)) { Copy-Item $SettingsPath $settingsBackup 
 
 try {
     Set-CaptureSettings
-    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$Port"
+    # Sans ces options, Chromium suspend le rendu quand la fenêtre est masquée : les captures ralentissent beaucoup.
+    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$Port" +
+        ' --disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding'
     $env:EXTRAPLUGIN = Join-Path $extensionProject 'bin\Debug\net8.0'
 
     Write-Host 'Lancement de DevToys...'

@@ -95,6 +95,7 @@ DevToys executables, then use the **DevToys GUI** / **DevToys CLI** profiles (Vi
 
 To refresh the wiki screenshots, clone the wiki next to this repository (`../ClassGenerator.wiki`), then run
 `.\generate-docs.ps1` (Windows). It closes DevToys, and restores its settings afterwards.
+The capture tool has its own solution, `tools/ClassGenerator.Docs.sln`: the main solution and the CI do not build it.
 
 ```text
 src/ClassGenerator.DevToys/
