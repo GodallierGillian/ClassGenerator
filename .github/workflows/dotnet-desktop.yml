@@ -26,6 +26,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      final_name: ${{ steps.meta.outputs.final_name }}
     steps:
       # 1. Checkout
       - name: Checkout
@@ -128,3 +130,26 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: ${{ steps.meta.outputs.retention }}
+
+  # Attach the package to the GitHub release (the only job allowed to write to the repository)
+  attach-to-release:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # A .nupkg is a zip file: it must not be extracted
+      - name: Download package
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.final_name }}
+          path: release
+          skip-decompress: true
+
+      - name: Attach package to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
+          PACKAGE: release/${{ needs.build.outputs.final_name }}
+        run: gh release upload "$TAG_NAME" "$PACKAGE" --clobber --repo "$GITHUB_REPOSITORY"
