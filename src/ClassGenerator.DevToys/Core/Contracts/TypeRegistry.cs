@@ -1,4 +1,5 @@
 using ClassGenerator.Models;
+using ClassGenerator.Models.Schemas;
 
 namespace ClassGenerator.Core.Contracts;
 
@@ -22,12 +23,13 @@ internal sealed class TypeRegistry
     /// <summary>
     /// Declares a class; its fields can be added later, which allows circular references.
     /// </summary>
-    /// <param name="sourceName">Name in the contract.</param>
+    /// <param name="name">Name wanted, usually the one in the contract.</param>
     /// <param name="parent">Name of the class holding it, added to the name when it is already used.</param>
+    /// <param name="sourceName">Name in the contract, when it is not <paramref name="name"/>.</param>
     /// <returns>The class, without fields.</returns>
-    public ClassModel DeclareClass(string sourceName, string? parent = null)
+    public ClassModel DeclareClass(string name, string? parent = null, string? sourceName = null)
     {
-        var model = new ClassModel(UniqueName(sourceName, parent), sourceName);
+        var model = new ClassModel(UniqueName(name, parent), sourceName ?? name);
         Classes.Add(model);
         return model;
     }

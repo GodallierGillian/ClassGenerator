@@ -1,5 +1,8 @@
 using ClassGenerator.Core;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Generation;
+using ClassGenerator.Models.Schemas;
 using ClassGenerator.Utils.Exceptions;
 
 namespace ClassGenerator.Tests.Core;

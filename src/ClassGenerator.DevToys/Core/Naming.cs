@@ -18,6 +18,8 @@ internal static class Naming
         "Vec", "JsonElement", "JsonNode", "Value", "Task", "Stream", "Type", "Enum", "Exception",
         "BigDecimal", "Date", "DateOnly", "DateTime", "DateTimeOffset", "Decimal", "Dictionary", "HashMap", "LocalDate", "OffsetDateTime",
         "Deserialize", "Serialize", "JsonProperty", "JsonMapper", "JavaTimeModule", "Err", "Ok", "Some",
+        "Column", "Entity", "EnumType", "Enumerated", "GeneratedValue", "GenerationType", "Id", "IdClass", "Key", "LocalDateTime", "Objects",
+        "Serializable", "Table", "XMLGregorianCalendar",
     };
 
     /// <summary>

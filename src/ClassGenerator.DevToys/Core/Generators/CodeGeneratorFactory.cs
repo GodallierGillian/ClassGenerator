@@ -1,4 +1,7 @@
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Generation;
+using ClassGenerator.Models.Schemas;
 
 namespace ClassGenerator.Core.Generators;
 
@@ -74,6 +77,12 @@ internal static class CodeGeneratorFactory
         InputFormat.JsonSchema => "JSON Schema",
         InputFormat.OpenApi => "OpenAPI",
         InputFormat.AsyncApi => "AsyncAPI",
+        InputFormat.Xsd => "XSD",
+        InputFormat.GraphQl => "GraphQL",
+        InputFormat.Sql => "SQL",
+        InputFormat.Wsdl => "WSDL",
+        InputFormat.Protobuf => "Protocol Buffers",
+        InputFormat.AvroIdl => "Avro IDL",
         _ => format.ToString(),
     };
 

@@ -2,9 +2,13 @@ using System.ComponentModel.Composition;
 using System.Globalization;
 using ClassGenerator.Core;
 using ClassGenerator.Core.Contracts;
+using ClassGenerator.Core.Contracts.Definitions;
 using ClassGenerator.Core.Generators;
 using ClassGenerator.Core.Readers;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Generation;
+using ClassGenerator.Models.Schemas;
 using ClassGenerator.Resources;
 using ClassGenerator.Utils.Constants;
 using ClassGenerator.Utils.Exceptions;
@@ -18,7 +22,7 @@ using Keys = ClassGenerator.Utils.Constants.AppConstants.SettingKeys;
 namespace ClassGenerator.UI.ClassGenerator;
 
 /// <summary>
-/// Graphical tool: paste a document (JSON, CSV, XML, YAML, TOML) or a contract (JSON Schema, OpenAPI, AsyncAPI, Avro) on the left, get the matching classes
+/// Graphical tool: paste a document (JSON, CSV, XML, YAML, TOML) or a contract (OpenAPI, XSD, SQL, Protocol Buffers…) on the left, get the matching classes
 /// (and optionally their parsing code) in C#, Go, Java, Python, Rust or TypeScript on the right.
 /// </summary>
 [Export(typeof(IGuiTool))]
@@ -229,7 +233,15 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
                                 Item("JSON Schema", InputFormat.JsonSchema),
                                 Item("OpenAPI / Swagger", InputFormat.OpenApi),
                                 Item("AsyncAPI", InputFormat.AsyncApi),
-                                Item("Avro (.avsc)", InputFormat.Avro)),
+                                Item("Avro (.avsc)", InputFormat.Avro),
+                                Item("XSD", InputFormat.Xsd),
+                                Item("GraphQL", InputFormat.GraphQl),
+                                Item("SQL (CREATE TABLE)", InputFormat.Sql),
+                                Item("WSDL", InputFormat.Wsdl),
+                                Item("Protocol Buffers (.proto)", InputFormat.Protobuf),
+                                Item("Avro IDL (.avdl)", InputFormat.AvroIdl),
+                                Item("Thrift", InputFormat.Thrift),
+                                Item("FlatBuffers (.fbs)", InputFormat.FlatBuffers)),
                         Setting("cg-delimiter")
                             .Title(Strings.Delimiter_Title)
                             .Description(Strings.Delimiter_Description)
@@ -354,13 +366,17 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
     /// </summary>
     private void UpdateInputHighlighting(GenerationRequest request)
     {
-        // A contract is written in JSON or YAML.
-        InputFormat format = ContractReader.IsContract(request.Format) ? InputFormat.Auto : request.Format;
+        // The other contracts are written in JSON, YAML or XML.
+        bool detect = ContractReader.IsContract(request.Format) && !ContractReader.HasOwnLanguage(request.Format);
+        InputFormat format = detect ? InputFormat.Auto : request.Format;
         _input.Language(FormatDetector.Resolve(format, request.Input) switch
         {
             InputFormat.Json => "json",
             InputFormat.Xml => "xml",
             InputFormat.Yaml => "yaml",
+            InputFormat.GraphQl => "graphql",
+            InputFormat.Sql => "sql",
+            InputFormat.Protobuf => "proto",
             InputFormat.Toml => "ini", // The editor has no TOML highlighting.
             _ => "plaintext",
         });

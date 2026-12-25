@@ -1,4 +1,6 @@
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Generation;
 
 namespace ClassGenerator.DocsCapture;
 
@@ -50,6 +52,14 @@ internal sealed record Scenario(string FileName, string Input, TargetLanguage La
         new("class-generator-toml-rust.png", Toml, TargetLanguage.Rust, "pub struct Root"),
         new("class-generator-openapi-typescript.png", OpenApi, TargetLanguage.TypeScript, "export interface Order"),
         new("class-generator-avro-csharp.png", Avro, TargetLanguage.CSharp, "public class Payment"),
+        new("class-generator-xsd-csharp.png", Xsd, TargetLanguage.CSharp, "public class Invoice"),
+        new("class-generator-graphql-typescript.png", GraphQl, TargetLanguage.TypeScript, "export interface Article"),
+        new("class-generator-sql-java.png", Sql, TargetLanguage.Java, "@Entity"),
+        new("class-generator-wsdl-csharp.png", Wsdl, TargetLanguage.CSharp, "public class GetOrder"),
+        new("class-generator-protobuf-go.png", Protobuf, TargetLanguage.Go, "type Order struct"),
+        new("class-generator-avroidl-java.png", AvroIdl, TargetLanguage.Java, "public record Payment"),
+        new("class-generator-thrift-python.png", Thrift, TargetLanguage.Python, "class Profile"),
+        new("class-generator-flatbuffers-rust.png", FlatBuffers, TargetLanguage.Rust, "pub struct Monster"),
         new("class-generator-error.png", "{ \"id\": 1, \"name\": }", TargetLanguage.CSharp, ExpectedCode: null),
     ];
 
@@ -131,6 +141,136 @@ internal sealed record Scenario(string FileName, string Input, TargetLanguage La
               properties:
                 email: { type: string }
                 tags: { type: object, additionalProperties: { type: string } }
+        """;
+
+    private const string Xsd =
+        """
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:element name="invoice">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="date" type="xs:date"/>
+                <xs:element name="total" type="xs:decimal"/>
+                <xs:element name="line" type="xs:string" maxOccurs="unbounded"/>
+              </xs:sequence>
+              <xs:attribute name="number" type="xs:int" use="required"/>
+            </xs:complexType>
+          </xs:element>
+        </xs:schema>
+        """;
+
+    private const string GraphQl =
+        """
+        type Article {
+          id: ID!
+          title: String!
+          status: Status!
+          author: Author
+          tags: [String!]!
+        }
+
+        type Author {
+          name: String!
+          articles: [Article!]!
+        }
+
+        enum Status { DRAFT PUBLISHED }
+        """;
+
+    private const string Sql =
+        """
+        CREATE TABLE products (
+          id SERIAL PRIMARY KEY,
+          name VARCHAR(80) NOT NULL,
+          price NUMERIC(10, 2) NOT NULL,
+          created_at TIMESTAMP
+        );
+        """;
+
+    private const string Wsdl =
+        """
+        <definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+                     xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <types>
+            <xs:schema targetNamespace="urn:shop" elementFormDefault="qualified">
+              <xs:element name="GetOrder">
+                <xs:complexType><xs:sequence>
+                  <xs:element name="id" type="xs:int"/>
+                </xs:sequence></xs:complexType>
+              </xs:element>
+              <xs:element name="GetOrderResponse">
+                <xs:complexType><xs:sequence>
+                  <xs:element name="total" type="xs:decimal"/>
+                </xs:sequence></xs:complexType>
+              </xs:element>
+            </xs:schema>
+          </types>
+        </definitions>
+        """;
+
+    private const string Protobuf =
+        """
+        syntax = "proto3";
+
+        message Order {
+          int64 order_id = 1;
+          Status status = 2;
+          repeated Line lines = 3;
+          optional string note = 4;
+        }
+
+        message Line {
+          string sku = 1;
+          int32 quantity = 2;
+        }
+
+        enum Status {
+          UNKNOWN = 0;
+          PAID = 1;
+        }
+        """;
+
+    private const string AvroIdl =
+        """
+        protocol Shop {
+          enum Method { CARD, CASH }
+
+          record Payment {
+            long id;
+            date day;
+            decimal(9, 2) amount;
+            Method method;
+            string? note = null;
+          }
+        }
+        """;
+
+    private const string Thrift =
+        """
+        enum Role { ADMIN = 1, USER = 2 }
+
+        struct Profile {
+          1: required i64 id,
+          2: required string name,
+          3: Role role,
+          4: optional string email,
+          5: list<string> tags
+        }
+        """;
+
+    private const string FlatBuffers =
+        """
+        enum Color : byte { Red, Green, Blue }
+
+        struct Position { x: float; y: float; }
+
+        table Monster {
+          name: string (required);
+          hp: short = 100;
+          position: Position;
+          color: Color = Blue;
+          friends: [Monster];
+        }
         """;
 
     private const string Avro =

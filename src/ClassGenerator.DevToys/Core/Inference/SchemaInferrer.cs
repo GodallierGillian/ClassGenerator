@@ -1,8 +1,12 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using ClassGenerator.Core.Contracts;
+using ClassGenerator.Core.Contracts.Definitions;
 using ClassGenerator.Core.Readers;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Schemas;
 using ClassGenerator.Resources;
 using ClassGenerator.Utils.Exceptions;
 
@@ -58,7 +62,7 @@ internal sealed partial class SchemaInferrer
         string requestedRoot = string.IsNullOrWhiteSpace(rootClassName) ? string.Empty : Naming.Pascal(rootClassName, "Root");
 
         if (ContractReader.IsContract(format))
-            return ContractReader.Read(format, ContractReader.Load(input), requestedRoot);
+            return ContractReader.Read(format, input, requestedRoot);
 
         switch (format)
         {
@@ -87,7 +91,11 @@ internal sealed partial class SchemaInferrer
 
             case InputFormat.Xml:
                 {
-                    (string rootName, DataNode root) = XmlDocumentReader.Read(input);
+                    XElement document = XmlDocumentReader.Load(input);
+                    if (detect && ContractReader.Detect(document) is { } contract)
+                        return ContractReader.Read(contract, document, requestedRoot);
+
+                    (string rootName, DataNode root) = XmlDocumentReader.Read(document);
                     string name = NonEmpty(requestedRoot, Naming.Pascal(rootName, "Root"));
                     return new SchemaInferrer(typed: false).Build(format, root, name, ',', rootName);
                 }
@@ -129,6 +137,7 @@ internal sealed partial class SchemaInferrer
         }
 
         ClassModel rootClass = BuildClass(rootObjects, rootName, rootSourceName ?? rootName, exactName: true);
+        rootClass.XmlRootName = rootSourceName;
         return new Schema(format, rootClass, rootIsList, _classes, delimiter);
     }
 

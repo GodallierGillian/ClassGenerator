@@ -1,6 +1,7 @@
 using System.ComponentModel.Composition;
 using ClassGenerator.Core.Readers;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
 using ClassGenerator.Utils.Constants;
 using DevToys.Api;
 

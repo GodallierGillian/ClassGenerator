@@ -22,9 +22,9 @@
     <IsPackable>true</IsPackable>
     <PackageId>ClassGenerator.DevToys</PackageId>
     <Version>0.0.1</Version>
-    <Title>ClassGenerator - JSON / CSV / XML / YAML / TOML / OpenAPI / Avro to code</Title>
+    <Title>ClassGenerator - JSON / CSV / XML / YAML / TOML / OpenAPI / Avro / XSD / GraphQL / SQL / WSDL / Protobuf to code</Title>
     <Authors>gillian.godallier</Authors>
-    <Description>DevToys extension (English / French): paste a document (JSON, CSV, XML, YAML, TOML) or a contract (JSON Schema, OpenAPI, AsyncAPI, Avro) to generate the matching classes, structs or interfaces in C#, Go, Java, Python, Rust or TypeScript, with optional parsing code. Also available from the DevToys CLI.</Description>
+    <Description>DevToys extension (English / French): paste a document (JSON, CSV, XML, YAML, TOML) or a contract (JSON Schema, OpenAPI, AsyncAPI, Avro, XSD, GraphQL, SQL, WSDL, Protocol Buffers, Thrift, FlatBuffers) to generate the matching classes, structs or interfaces in C#, Go, Java, Python, Rust or TypeScript, with optional parsing code. Also available from the DevToys CLI.</Description>
     <PackageTags>devtoys-app json csv xml yaml toml code-generator classes models dto csharp typescript go python rust java</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
@@ -35,8 +35,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The API version must be <= the installed DevToys version (2.0.9 here). -->
-    <PackageReference Include="DevToys.Api" Version="2.0.9-preview" />
+    <!-- Latest DevToys.Api: extensions built with 2.0.10 still load in DevToys 2.0.9. -->
+    <PackageReference Include="DevToys.Api" Version="2.0.10-preview" />
 
     <!-- Same version as the one shipped with DevToys 2.0.9 (YAML <> JSON tool): every extension shares the
          process, where two versions of the same library would clash. Update both together. -->

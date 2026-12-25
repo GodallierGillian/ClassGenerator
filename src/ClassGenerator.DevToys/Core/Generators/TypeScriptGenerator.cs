@@ -1,4 +1,7 @@
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Generation;
+using ClassGenerator.Models.Schemas;
 
 namespace ClassGenerator.Core.Generators;
 
@@ -87,9 +90,9 @@ internal sealed class TypeScriptGenerator : ICodeGenerator
         {
             foreach (FieldModel field in model.Fields)
             {
-                string type = TypeName(field.Type);
+                string type = TypeName(field.Type, schema.Format);
                 string optional = field.Optional ? "?" : string.Empty;
-                string nullable = field.Optional && (schema.Format is InputFormat.Json or InputFormat.Yaml) ? " | null" : string.Empty;
+                string nullable = field.Optional && (schema.Format is InputFormat.Json or InputFormat.Yaml or InputFormat.Sql) ? " | null" : string.Empty;
                 w.Line($"{Key(PropertyName(field))}{optional}: {type}{nullable};");
             }
         });
@@ -116,17 +119,18 @@ internal sealed class TypeScriptGenerator : ICodeGenerator
     /// <summary>
     /// Gets the TypeScript type of an inferred type.
     /// </summary>
-    private static string TypeName(TypeRef type) => type.Kind switch
+    private static string TypeName(TypeRef type, InputFormat format) => type.Kind switch
     {
         TypeKind.String => "string",
         TypeKind.Integer or TypeKind.Long or TypeKind.Float => "number",
         TypeKind.Boolean => "boolean",
-        TypeKind.List => type.Element!.Kind == TypeKind.Any ? "unknown[]" : $"{TypeName(type.Element!)}[]",
+        TypeKind.List => type.Element!.Kind == TypeKind.Any ? "unknown[]" : $"{TypeName(type.Element!, format)}[]",
         TypeKind.Object => type.Class!.Name,
-        TypeKind.Map => $"{{ [key: string]: {TypeName(type.Element!)} }}",
+        TypeKind.Map => $"{{ [key: string]: {TypeName(type.Element!, format)} }}",
         TypeKind.Enum => type.Enum!.Name,
-        TypeKind.Date or TypeKind.DateTime or TypeKind.Decimal => "string", // JSON.parse keeps them as text.
-        TypeKind.Binary => "Uint8Array",
+        TypeKind.Date or TypeKind.DateTime or TypeKind.LocalDateTime => format == InputFormat.Sql ? "Date" : "string", // JSON.parse keeps them as text.
+        TypeKind.Decimal => "string",
+        TypeKind.Binary => format == InputFormat.Xml ? "string" : "Uint8Array",
         _ => "unknown",
     };
 
@@ -164,6 +168,7 @@ internal sealed class TypeScriptGenerator : ICodeGenerator
     {
         TypeKind.Integer or TypeKind.Long or TypeKind.Float => $"Number({expr})",
         TypeKind.Boolean => $"toBoolean({expr})",
+        TypeKind.Enum => $"{expr} as {type.Enum!.Name}",
         _ => expr,
     };
 

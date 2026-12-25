@@ -1,6 +1,8 @@
 using System.Xml;
 using System.Xml.Linq;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Schemas;
 using ClassGenerator.Resources;
 using ClassGenerator.Utils.Exceptions;
 
@@ -28,27 +30,24 @@ internal static class XmlDocumentReader
         IgnoreProcessingInstructions = true,
     };
 
+    /// <summary>Deepest nesting accepted: elements are read recursively.</summary>
+    private const int MaxDepth = 256;
+
     /// <summary>
-    /// Parses the document. DTDs are refused, which protects against entity expansion ("billion laughs")
-    /// and external entity attacks: <see cref="XDocument.Parse(string)"/> alone would process them.
+    /// Parses the document into the tree the types are inferred from.
     /// </summary>
     /// <param name="input">XML text.</param>
     /// <returns>The local name of the root element and its content.</returns>
     /// <exception cref="ClassGeneratorException">The text is not well-formed XML.</exception>
-    public static (string RootName, DataNode Root) Read(string input)
-    {
-        XDocument document;
-        try
-        {
-            using var reader = XmlReader.Create(new StringReader(input), SafeSettings);
-            document = XDocument.Load(reader);
-        }
-        catch (XmlException ex)
-        {
-            throw ClassGeneratorException.Format(Strings.Error_InvalidXml, ex.Message);
-        }
+    public static (string RootName, DataNode Root) Read(string input) => Read(Load(input));
 
-        XElement root = document.Root ?? throw new ClassGeneratorException(Strings.Error_XmlNoRoot);
+    /// <summary>
+    /// Converts a parsed document into the tree the types are inferred from.
+    /// </summary>
+    /// <param name="root">Root element.</param>
+    /// <returns>The local name of the root element and its content.</returns>
+    public static (string RootName, DataNode Root) Read(XElement root)
+    {
         DataNode node = Convert(root);
         if (node is not ObjectNode)
         {
@@ -57,6 +56,39 @@ internal static class XmlDocumentReader
         }
 
         return (root.Name.LocalName, node);
+    }
+
+    /// <summary>
+    /// Parses the document. DTDs are refused, which protects against entity expansion ("billion laughs")
+    /// and external entity attacks: <see cref="XDocument.Parse(string)"/> alone would process them.
+    /// </summary>
+    /// <param name="input">XML text.</param>
+    /// <returns>The root element.</returns>
+    /// <exception cref="ClassGeneratorException">The text is not well-formed XML, or is nested too deeply.</exception>
+    public static XElement Load(string input)
+    {
+        XDocument document;
+        try
+        {
+            // Checked first: XDocument takes a time that grows with the square of the depth.
+            using (var depthReader = XmlReader.Create(new StringReader(input), SafeSettings))
+            {
+                while (depthReader.Read())
+                {
+                    if (depthReader.Depth > MaxDepth)
+                        throw ClassGeneratorException.Format(Strings.Error_InvalidXml, $"More than {MaxDepth} nested levels.");
+                }
+            }
+
+            using var reader = XmlReader.Create(new StringReader(input), SafeSettings);
+            document = XDocument.Load(reader);
+        }
+        catch (XmlException ex)
+        {
+            throw ClassGeneratorException.Format(Strings.Error_InvalidXml, ex.Message);
+        }
+
+        return document.Root ?? throw new ClassGeneratorException(Strings.Error_XmlNoRoot);
     }
 
     /// <summary>
