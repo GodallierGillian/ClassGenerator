@@ -1,7 +1,7 @@
 namespace ClassGenerator.Models;
 
 /// <summary>
-/// Format-independent tree built from the source document (JSON, CSV or XML).
+/// Format-independent tree built from the source document (JSON, CSV, XML, YAML or TOML).
 /// The type inference only works on this tree, so adding an input format only needs a new reader.
 /// </summary>
 public abstract class DataNode

@@ -46,6 +46,8 @@ internal sealed record Scenario(string FileName, string Input, TargetLanguage La
             ShowInputOptions = true,
         },
         new("class-generator-xml-java.png", Xml, TargetLanguage.Java, "public record Library"),
+        new("class-generator-yaml-go.png", Yaml, TargetLanguage.Go, "type Root struct"),
+        new("class-generator-toml-rust.png", Toml, TargetLanguage.Rust, "pub struct Root"),
         new("class-generator-error.png", "{ \"id\": 1, \"name\": }", TargetLanguage.CSharp, ExpectedCode: null),
     ];
 
@@ -68,6 +70,42 @@ internal sealed record Scenario(string FileName, string Input, TargetLanguage La
         007;Ada;4200.50;true
         008;Alan;3900;false
         009;Grace;;true
+        """;
+
+    private const string Yaml =
+        """
+        # Application
+        name: boutique
+        debug: false
+        database:
+          host: localhost
+          port: 5432
+        servers:
+          - region: paris
+            replicas: 3
+          - region: lyon
+            replicas: 1
+            backup: true
+        """;
+
+    private const string Toml =
+        """
+        # Application
+        name = "boutique"
+        timeout = 2.5
+
+        [database]
+        host = "localhost"
+        port = 5432
+
+        [[servers]]
+        region = "paris"
+        replicas = 3
+
+        [[servers]]
+        region = "lyon"
+        replicas = 1
+        backup = true
         """;
 
     private const string Xml =

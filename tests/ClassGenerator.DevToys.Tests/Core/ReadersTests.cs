@@ -14,6 +14,19 @@ public sealed class ReadersTests
     [InlineData("\uFEFF[1]", InputFormat.Json)]
     [InlineData("\n<?xml version=\"1.0\"?><a/>", InputFormat.Xml)]
     [InlineData("a,b\n1,2", InputFormat.Csv)]
+    [InlineData("name,start: end\n1,2", InputFormat.Csv)]
+    [InlineData("#id;name\n1;x", InputFormat.Csv)]
+    [InlineData("url\nhttp://a.b/c", InputFormat.Csv)]
+    [InlineData("[1]", InputFormat.Json)]
+    [InlineData("[\n  { \"a\": \"b = c\" }\n]", InputFormat.Json)]
+    [InlineData("# comment\n\nserver:\n  port: 1", InputFormat.Yaml)]
+    [InlineData("---\na: 1", InputFormat.Yaml)]
+    [InlineData("- a: 1", InputFormat.Yaml)]
+    [InlineData("\"a, b\": 1", InputFormat.Yaml)]
+    [InlineData("# comment\ntitle = \"x\"", InputFormat.Toml)]
+    [InlineData("a.\"b c\" = 1", InputFormat.Toml)]
+    [InlineData("[server]\nport = 1", InputFormat.Toml)]
+    [InlineData("[[servers]] # list\nport = 1", InputFormat.Toml)]
     public void DetectFormat_ReturnsExpectedFormat(string input, InputFormat expected)
         => Assert.Equal(expected, FormatDetector.DetectFormat(input));
 

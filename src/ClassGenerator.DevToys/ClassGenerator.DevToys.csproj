@@ -22,10 +22,10 @@
     <IsPackable>true</IsPackable>
     <PackageId>ClassGenerator.DevToys</PackageId>
     <Version>0.0.1</Version>
-    <Title>ClassGenerator - JSON / CSV / XML to code</Title>
+    <Title>ClassGenerator - JSON / CSV / XML / YAML / TOML to code</Title>
     <Authors>gillian.godallier</Authors>
-    <Description>DevToys extension (English / French): paste a JSON, CSV or XML document to generate the matching classes, structs or interfaces in C#, Go, Java, Python, Rust or TypeScript, with optional parsing code. Also available from the DevToys CLI.</Description>
-    <PackageTags>devtoys-app json csv xml code-generator classes models dto csharp typescript go python rust java</PackageTags>
+    <Description>DevToys extension (English / French): paste a JSON, CSV, XML, YAML or TOML document to generate the matching classes, structs or interfaces in C#, Go, Java, Python, Rust or TypeScript, with optional parsing code. Also available from the DevToys CLI.</Description>
+    <PackageTags>devtoys-app json csv xml yaml toml code-generator classes models dto csharp typescript go python rust java</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
@@ -37,7 +37,24 @@
   <ItemGroup>
     <!-- The API version must be <= the installed DevToys version (2.0.9 here). -->
     <PackageReference Include="DevToys.Api" Version="2.0.9-preview" />
-     </ItemGroup>
+
+    <!-- Same version as the one shipped with DevToys 2.0.9 (YAML <> JSON tool): every extension shares the
+         process, where two versions of the same library would clash. Update both together. -->
+    <PackageReference Include="YamlDotNet" Version="[13.7.1]" GeneratePathProperty="true" />
+    <PackageReference Include="Tomlyn" Version="2.11.6" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Stack overflow in YamlStream.Load, fixed in YamlDotNet 18.1.2. Not reachable here: YamlDocumentReader only uses
+         the event parser and refuses recursive aliases and complex keys (see YamlDocumentReaderTests). -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-r5w3-c3gf-w53h" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- DevToys does not download the dependencies of an extension: they must be in the package. -->
+    <None Include="$(PkgYamlDotNet)\lib\net7.0\YamlDotNet.dll;$(PkgTomlyn)\lib\net8.0\Tomlyn.dll"
+          Pack="true" PackagePath="lib\net8.0" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="ClassGenerator.DevToys.Tests" />
@@ -60,6 +77,7 @@
 
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt;..\..\NOTICE" Pack="true" PackagePath="\" Link="%(Filename)%(Extension)" />
     <None Include="..\..\assets\icon.png" Pack="true" PackagePath="\" Link="icon.png" />
   </ItemGroup>
 

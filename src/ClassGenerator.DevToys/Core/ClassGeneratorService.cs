@@ -8,7 +8,7 @@ using ClassGenerator.Utils.Exceptions;
 namespace ClassGenerator.Core;
 
 /// <summary>
-/// Entry point of the business logic, shared by the GUI and the CLI: reads a JSON, CSV or XML
+/// Entry point of the business logic, shared by the GUI and the CLI: reads a JSON, CSV, XML, YAML or TOML
 /// document, infers its classes and writes them (and optionally their parsing code) in the target language.
 /// </summary>
 internal sealed class ClassGeneratorService

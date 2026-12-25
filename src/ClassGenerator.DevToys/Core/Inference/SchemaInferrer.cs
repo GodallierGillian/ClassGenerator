@@ -18,7 +18,7 @@ internal sealed partial class SchemaInferrer
     private readonly HashSet<string> _classNames = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// True for JSON, whose values carry their type; false for CSV and XML, whose values are raw text
+    /// True for JSON, YAML and TOML, whose values carry their type; false for CSV and XML, whose values are raw text
     /// that can always fall back to a string.
     /// </summary>
     private readonly bool _typed;
@@ -58,8 +58,15 @@ internal sealed partial class SchemaInferrer
         switch (format)
         {
             case InputFormat.Json:
+            case InputFormat.Yaml:
+            case InputFormat.Toml:
             {
-                DataNode root = JsonDocumentReader.Read(input);
+                DataNode root = format switch
+                {
+                    InputFormat.Yaml => YamlDocumentReader.Read(input),
+                    InputFormat.Toml => TomlDocumentReader.Read(input),
+                    _ => JsonDocumentReader.Read(input),
+                };
                 return new SchemaInferrer(typed: true).Build(format, root, NonEmpty(requestedRoot, "Root"), ',');
             }
 
@@ -255,6 +262,7 @@ internal sealed partial class SchemaInferrer
                 case TypeKind.Integer: sawInt = true; break;
                 case TypeKind.Long: sawLong = true; break;
                 case TypeKind.Float: sawFloat = true; break;
+                case TypeKind.Any: return TypeKind.Any;
                 default: sawString = true; break;
             }
         }
@@ -285,6 +293,8 @@ internal sealed partial class SchemaInferrer
                 return TypeKind.String;
             case ScalarHint.Boolean:
                 return TypeKind.Boolean;
+            case ScalarHint.Other:
+                return TypeKind.Any;
             case ScalarHint.Number:
                 return ClassifyNumber(scalar.Text) ?? TypeKind.Float;
         }

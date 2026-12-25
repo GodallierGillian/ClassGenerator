@@ -5,7 +5,7 @@ namespace ClassGenerator.Models;
 /// </summary>
 public sealed record GenerationRequest
 {
-    /// <summary>Gets the source document (JSON, CSV or XML text).</summary>
+    /// <summary>Gets the source document (JSON, CSV, XML, YAML or TOML text).</summary>
     public required string Input { get; init; }
 
     /// <summary>Gets the target language.</summary>

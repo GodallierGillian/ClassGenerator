@@ -37,16 +37,16 @@
     <value>Générateur de classes</value>
   </data>
   <data name="LongDisplayTitle" xml:space="preserve">
-    <value>Générateur de classes (JSON / CSV / XML vers code)</value>
+    <value>Générateur de classes (données vers code)</value>
   </data>
   <data name="Description" xml:space="preserve">
     <value>Transforme vos données en classes typées.</value>
   </data>
   <data name="AccessibleName" xml:space="preserve">
-    <value>Générateur de classes à partir de JSON, CSV et XML</value>
+    <value>Générateur de classes à partir de JSON, CSV, XML, YAML et TOML</value>
   </data>
   <data name="SearchKeywords" xml:space="preserve">
-    <value>json csv xml classe modèle dto structure interface record dataclass générateur quicktype csharp c# typescript go golang python rust java parseur désérialiser schéma</value>
+    <value>json csv xml yaml yml toml classe modèle dto structure interface record dataclass générateur quicktype csharp c# typescript go golang python rust java parseur désérialiser schéma</value>
   </data>
   <data name="Configuration_Title" xml:space="preserve">
     <value>Configuration</value>
@@ -100,10 +100,10 @@
     <value>Nom de la classe racine</value>
   </data>
   <data name="RootName_Description" xml:space="preserve">
-    <value>Si vide : « Root » (JSON), « Record » (CSV) ou l'élément racine (XML).</value>
+    <value>Si vide : « Root », « Record » (CSV) ou l'élément racine (XML).</value>
   </data>
   <data name="Input_Title" xml:space="preserve">
-    <value>Document source (JSON, CSV ou XML)</value>
+    <value>Document source (JSON, CSV, XML, YAML ou TOML)</value>
   </data>
   <data name="Output_Title" xml:space="preserve">
     <value>Code généré</value>
@@ -128,6 +128,15 @@
   </data>
   <data name="Error_InvalidXml" xml:space="preserve">
     <value>XML invalide : {0}</value>
+  </data>
+  <data name="Error_InvalidYaml" xml:space="preserve">
+    <value>YAML invalide, ligne {0} : {1}</value>
+  </data>
+  <data name="Error_YamlSeveralDocuments" xml:space="preserve">
+    <value>Le texte contient plusieurs documents YAML (séparés par ---) : collez-en un seul.</value>
+  </data>
+  <data name="Error_InvalidToml" xml:space="preserve">
+    <value>TOML invalide : {0}</value>
   </data>
   <data name="Error_XmlNoRoot" xml:space="preserve">
     <value>Le document XML n'a pas d'élément racine.</value>
@@ -154,7 +163,7 @@
     <value>Impossible d'écrire « {0} » : {1}</value>
   </data>
   <data name="Cli_Description" xml:space="preserve">
-    <value>Générer des classes (C#, Go, Java, Python, Rust, TypeScript) à partir d'un document JSON, CSV ou XML.</value>
+    <value>Générer des classes (C#, Go, Java, Python, Rust, TypeScript) à partir d'un document JSON, CSV, XML, YAML ou TOML.</value>
   </data>
   <data name="Cli_Option_Input" xml:space="preserve">
     <value>Document source sous forme de texte. Pour lire un pipe, terminez par -i.</value>
@@ -166,7 +175,7 @@
     <value>Langage cible : csharp (cs), go, java, python (py), rust (rs) ou typescript (ts). Par défaut : csharp.</value>
   </data>
   <data name="Cli_Option_Format" xml:space="preserve">
-    <value>Format source : auto, json, csv ou xml. Par défaut : auto.</value>
+    <value>Format source : auto, json, csv, xml, yaml ou toml. Par défaut : auto.</value>
   </data>
   <data name="Cli_Option_Delimiter" xml:space="preserve">
     <value>Séparateur CSV : auto, comma, semicolon, tab, pipe ou le caractère lui-même. Par défaut : auto.</value>
