@@ -2,7 +2,7 @@
 
 🇬🇧 English · [🇫🇷 Français](#français)
 
-Paste a **JSON, CSV, XML, YAML or TOML** document and instantly get the matching classes, structs or interfaces in
+Paste a document (**JSON, CSV, XML, YAML, TOML**) or a contract (**JSON Schema, OpenAPI, AsyncAPI, Avro**) and instantly get the matching classes, structs or interfaces in
 **C#, Go, Java, Python, Rust or TypeScript**, with optional **parsing code**, for [DevToys 2](https://devtoys.app).
 The extension is available in **English and French** (it follows the DevToys language).
 
@@ -31,6 +31,8 @@ public class Root
 
 - **Sources**: JSON (comments and trailing commas tolerated), CSV with a header row (separator `,` `;` tab `|`,
   detected automatically), XML (attributes, text, repeated elements), YAML 1.2 (anchors, merge keys), TOML.
+- **Contracts**, in JSON or YAML: JSON Schema, OpenAPI 3 / Swagger 2, AsyncAPI 2 / 3, Avro (`.avsc`). Types come from the contract:
+  enumerations, dictionaries, dates, required fields, `$ref` (circular ones included).
 - **Targets** and libraries used by the parsing code:
 
   | Language   | Generated types                 | JSON                | CSV                       | XML                          |
@@ -71,7 +73,7 @@ devtoys.cli cg --input "{\"id\": 1}" -l ts --root User
 | `--input`, `-i`     | Source document as text. Put `-i` last to read a pipe (`cat x.json \| … -i`). |
 | `--file`, `-f`      | Source file.                                                                 |
 | `--language`, `-l`  | `csharp`, `go`, `java`, `python`, `rust`, `typescript` (or `cs`, `py`, `rs`, `ts`). |
-| `--format`          | `auto` (default), `json`, `csv`, `xml`, `yaml`, `toml`.                       |
+| `--format`          | `auto` (default), `json`, `csv`, `xml`, `yaml`, `toml`, `jsonschema`, `openapi`, `asyncapi`, `avro`. |
 | `--delimiter`, `-d` | `auto` (default), `comma`, `semicolon`, `tab`, `pipe` or the character.      |
 | `--root`, `-r`      | Root class name.                                                             |
 | `--parser`, `-p`    | Also generate the parsing code.                                              |
@@ -86,8 +88,12 @@ Exit codes: `0` success, `1` invalid option or document, `2` unexpected error.
 - Structurally identical objects under different keys produce distinct classes.
 - YAML: one document at a time. Java: Jackson does not resolve aliases nor merge keys (`<<`).
   TypeScript: the `yaml` library reads `007` as the number 7, although the field is typed as text.
+- Contracts: data classes only, no client nor server code. `$ref` to other files are refused, `allOf` is flattened,
+  and a choice between different types (`oneOf`, `anyOf`, Avro unions) becomes `object`, `any`, `JsonNode`…
+- Contracts: `--parser` only applies to a JSON Schema describing an object or a list of objects (Python also gets `from_dict` for OpenAPI and AsyncAPI); `--root` is ignored for OpenAPI and AsyncAPI.
+- C#: the generated enumerations need .NET 9 or the System.Text.Json 9 package.
 - TOML dates have no type of their own: they become `object`, `any`, `JsonNode`…
-- JSON, XML and CSV are suggested from the clipboard; YAML and TOML are not.
+- JSON, XML and CSV are suggested from the clipboard; YAML and TOML are not. A contract in JSON is suggested as JSON.
 
 ## Installation
 
@@ -112,7 +118,7 @@ The capture tool has its own solution, `tools/ClassGenerator.Docs.sln`: the main
 
 ```text
 src/ClassGenerator.DevToys/
-├── Core/            business logic: readers (JSON/CSV/XML), schema inference, one generator per language
+├── Core/            business logic: readers, contracts, schema inference, one generator per language
 ├── Data/            file access (IFileStorageService) used by the CLI
 ├── Models/          requests, results, schema and document tree
 ├── Resources/       Strings.resx (English) and Strings.fr.resx (French)
@@ -127,7 +133,7 @@ tools/ClassGenerator.DocsCapture/   wiki screenshots (Playwright)
 
 ## Français
 
-Collez un document **JSON, CSV, XML, YAML ou TOML** et obtenez instantanément les classes, structures ou interfaces correspondantes
+Collez un document (**JSON, CSV, XML, YAML, TOML**) ou un contrat (**JSON Schema, OpenAPI, AsyncAPI, Avro**) et obtenez instantanément les classes, structures ou interfaces correspondantes
 en **C#, Go, Java, Python, Rust ou TypeScript**, avec en option le **code de parsing**, pour [DevToys 2](https://devtoys.app).
 L'extension est disponible en **anglais et en français** (elle suit la langue de DevToys).
 
@@ -135,6 +141,8 @@ L'extension est disponible en **anglais et en français** (elle suit la langue d
 
 - **Sources** : JSON (commentaires et virgules finales tolérés), CSV avec ligne d'en-tête (séparateur `,` `;` tabulation `|`
   détecté automatiquement), XML (attributs, texte, éléments répétés), YAML 1.2 (ancres, clés de fusion), TOML.
+- **Contrats**, en JSON ou YAML : JSON Schema, OpenAPI 3 / Swagger 2, AsyncAPI 2 / 3, Avro (`.avsc`). Les types viennent du contrat :
+  énumérations, dictionnaires, dates, champs obligatoires, `$ref` (y compris circulaires).
 - **Cibles** : C#, Go, Java 16+, Python 3.9+, Rust, TypeScript, avec les bibliothèques indiquées dans les tableaux ci-dessus.
 - **Inférence de types sur tous les échantillons** : entiers 32/64 bits, décimaux, booléens, chaînes, classes imbriquées,
   listes, champs optionnels (clé absente ou `null`), valeurs comme `007` conservées en texte.
@@ -149,6 +157,10 @@ L'extension est disponible en **anglais et en français** (elle suit la langue d
 - Des objets de même structure sous des clés différentes donnent des classes distinctes.
 - YAML : un seul document à la fois. En Java, Jackson ne résout ni les alias ni les clés de fusion (`<<`).
   En TypeScript, la bibliothèque `yaml` lit `007` comme le nombre 7, alors que le champ est typé en texte.
+- Contrats : classes de données seulement, sans code client ni serveur. Les `$ref` vers d'autres fichiers sont refusés, `allOf` est aplati,
+  et un choix entre types différents (`oneOf`, `anyOf`, unions Avro) devient `object`, `any`, `JsonNode`…
+- Contrats : `--parser` ne s'applique qu'à un JSON Schema décrivant un objet ou une liste d'objets (Python reçoit aussi `from_dict` pour OpenAPI et AsyncAPI) ; `--root` est ignoré pour OpenAPI et AsyncAPI.
+- C# : les énumérations générées demandent .NET 9 ou le paquet System.Text.Json 9.
 - Les dates TOML n'ont pas de type dédié : elles deviennent `object`, `any`, `JsonNode`…
 - Le presse-papiers fait proposer l'outil pour JSON, XML et CSV, pas pour YAML ni TOML.
 

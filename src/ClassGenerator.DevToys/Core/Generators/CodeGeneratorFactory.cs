@@ -71,6 +71,9 @@ internal static class CodeGeneratorFactory
         InputFormat.Xml => "XML",
         InputFormat.Yaml => "YAML",
         InputFormat.Toml => "TOML",
+        InputFormat.JsonSchema => "JSON Schema",
+        InputFormat.OpenApi => "OpenAPI",
+        InputFormat.AsyncApi => "AsyncAPI",
         _ => format.ToString(),
     };
 
@@ -87,6 +90,16 @@ internal static class CodeGeneratorFactory
     /// <param name="c">Separator.</param>
     /// <returns>The literal.</returns>
     internal static string StringLiteral(char c) => c == '\t' ? "\"\\t\"" : $"\"{c}\"";
+
+    /// <summary>
+    /// Computes unique member names for the values of an enumeration.
+    /// </summary>
+    /// <param name="model">The enumeration.</param>
+    /// <param name="naming">Converts a value to its member name in the target language.</param>
+    /// <param name="reserved">Names that cannot be used.</param>
+    /// <returns>One name per value, in the same order.</returns>
+    internal static List<string> EnumNames(EnumModel model, Func<string, string> naming, params string[] reserved) =>
+        Naming.Unique(model.Values.Select(naming), new HashSet<string>(reserved));
 
     /// <summary>
     /// Computes unique member names for the fields of a class.

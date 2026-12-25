@@ -48,6 +48,8 @@ internal sealed record Scenario(string FileName, string Input, TargetLanguage La
         new("class-generator-xml-java.png", Xml, TargetLanguage.Java, "public record Library"),
         new("class-generator-yaml-go.png", Yaml, TargetLanguage.Go, "type Root struct"),
         new("class-generator-toml-rust.png", Toml, TargetLanguage.Rust, "pub struct Root"),
+        new("class-generator-openapi-typescript.png", OpenApi, TargetLanguage.TypeScript, "export interface Order"),
+        new("class-generator-avro-csharp.png", Avro, TargetLanguage.CSharp, "public class Payment"),
         new("class-generator-error.png", "{ \"id\": 1, \"name\": }", TargetLanguage.CSharp, ExpectedCode: null),
     ];
 
@@ -106,6 +108,44 @@ internal sealed record Scenario(string FileName, string Input, TargetLanguage La
         region = "lyon"
         replicas = 1
         backup = true
+        """;
+
+    private const string OpenApi =
+        """
+        openapi: 3.0.3
+        info: { title: Boutique, version: 1.0.0 }
+        paths: {}
+        components:
+          schemas:
+            Order:
+              type: object
+              required: [id, status]
+              properties:
+                id: { type: integer }
+                status: { type: string, enum: [new, paid, shipped] }
+                created: { type: string, format: date-time }
+                customer: { $ref: '#/components/schemas/Customer' }
+            Customer:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string }
+                tags: { type: object, additionalProperties: { type: string } }
+        """;
+
+    private const string Avro =
+        """
+        {
+          "type": "record",
+          "name": "Payment",
+          "fields": [
+            { "name": "id", "type": "long" },
+            { "name": "note", "type": ["null", "string"] },
+            { "name": "date", "type": { "type": "int", "logicalType": "date" } },
+            { "name": "method", "type": {
+              "type": "enum", "name": "Method", "symbols": ["CARD", "CASH"] } }
+          ]
+        }
         """;
 
     private const string Xml =

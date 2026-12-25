@@ -1,7 +1,7 @@
 namespace ClassGenerator.Models;
 
 /// <summary>
-/// Kind of an inferred type.
+/// Kind of a type.
 /// </summary>
 public enum TypeKind
 {
@@ -28,4 +28,22 @@ public enum TypeKind
 
     /// <summary>Instance of a generated class (<see cref="TypeRef.Class"/>).</summary>
     Object,
+
+    /// <summary>Dictionary from texts to <see cref="TypeRef.Element"/>.</summary>
+    Map,
+
+    /// <summary>Value of a generated enumeration (<see cref="TypeRef.Enum"/>).</summary>
+    Enum,
+
+    /// <summary>Date without time.</summary>
+    Date,
+
+    /// <summary>Date and time with an offset.</summary>
+    DateTime,
+
+    /// <summary>Exact decimal number.</summary>
+    Decimal,
+
+    /// <summary>Bytes.</summary>
+    Binary,
 }

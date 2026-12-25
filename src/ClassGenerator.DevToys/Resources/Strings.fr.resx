@@ -46,7 +46,7 @@
     <value>Générateur de classes à partir de JSON, CSV, XML, YAML et TOML</value>
   </data>
   <data name="SearchKeywords" xml:space="preserve">
-    <value>json csv xml yaml yml toml classe modèle dto structure interface record dataclass générateur quicktype csharp c# typescript go golang python rust java parseur désérialiser schéma</value>
+    <value>json csv xml yaml yml toml schema openapi swagger asyncapi avro avsc classe modèle dto structure interface record dataclass générateur quicktype csharp c# typescript go golang python rust java parseur désérialiser schéma</value>
   </data>
   <data name="Configuration_Title" xml:space="preserve">
     <value>Configuration</value>
@@ -103,7 +103,7 @@
     <value>Si vide : « Root », « Record » (CSV) ou l'élément racine (XML).</value>
   </data>
   <data name="Input_Title" xml:space="preserve">
-    <value>Document source (JSON, CSV, XML, YAML ou TOML)</value>
+    <value>Document source</value>
   </data>
   <data name="Output_Title" xml:space="preserve">
     <value>Code généré</value>
@@ -138,6 +138,18 @@
   <data name="Error_InvalidToml" xml:space="preserve">
     <value>TOML invalide : {0}</value>
   </data>
+  <data name="Error_UnresolvedReference" xml:space="preserve">
+    <value>Référence introuvable : {0}. Les références vers d'autres fichiers ne sont pas prises en charge.</value>
+  </data>
+  <data name="Error_NoType" xml:space="preserve">
+    <value>Aucune classe à générer dans ce document {0}.</value>
+  </data>
+  <data name="Error_UnsupportedPayload" xml:space="preserve">
+    <value>Le contenu du message « {0} » utilise un format non pris en charge : {1}</value>
+  </data>
+  <data name="Error_UnknownAvroType" xml:space="preserve">
+    <value>Type Avro inconnu : {0}</value>
+  </data>
   <data name="Error_XmlNoRoot" xml:space="preserve">
     <value>Le document XML n'a pas d'élément racine.</value>
   </data>
@@ -163,7 +175,7 @@
     <value>Impossible d'écrire « {0} » : {1}</value>
   </data>
   <data name="Cli_Description" xml:space="preserve">
-    <value>Générer des classes (C#, Go, Java, Python, Rust, TypeScript) à partir d'un document JSON, CSV, XML, YAML ou TOML.</value>
+    <value>Générer des classes (C#, Go, Java, Python, Rust, TypeScript) à partir d'un document (JSON, CSV, XML, YAML, TOML) ou d'un contrat (JSON Schema, OpenAPI, AsyncAPI, Avro).</value>
   </data>
   <data name="Cli_Option_Input" xml:space="preserve">
     <value>Document source sous forme de texte. Pour lire un pipe, terminez par -i.</value>
@@ -175,7 +187,7 @@
     <value>Langage cible : csharp (cs), go, java, python (py), rust (rs) ou typescript (ts). Par défaut : csharp.</value>
   </data>
   <data name="Cli_Option_Format" xml:space="preserve">
-    <value>Format source : auto, json, csv, xml, yaml ou toml. Par défaut : auto.</value>
+    <value>Format source : auto, json, csv, xml, yaml, toml, jsonschema, openapi, asyncapi ou avro. Par défaut : auto.</value>
   </data>
   <data name="Cli_Option_Delimiter" xml:space="preserve">
     <value>Séparateur CSV : auto, comma, semicolon, tab, pipe ou le caractère lui-même. Par défaut : auto.</value>
