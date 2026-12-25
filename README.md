@@ -53,14 +53,14 @@ public class Root
 
 ```bash
 devtoys.cli classgen --file users.json --language python --parser
-cat orders.csv | devtoys.cli cg -l go -o orders.go
+cat orders.csv | devtoys.cli cg -l go -o orders.go -i
 devtoys.cli cg --input "{\"id\": 1}" -l ts --root User
 ```
 
 | Option              | Description                                                                  |
 |---------------------|------------------------------------------------------------------------------|
-| `--input`, `-i`     | Source document as text.                                                     |
-| `--file`, `-f`      | Source file. Without `--input` / `--file`, the standard input is read.       |
+| `--input`, `-i`     | Source document as text. Put `-i` last to read a pipe (`cat x.json \| … -i`). |
+| `--file`, `-f`      | Source file.                                                                 |
 | `--language`, `-l`  | `csharp`, `go`, `java`, `python`, `rust`, `typescript` (or `cs`, `py`, `rs`, `ts`). |
 | `--format`          | `auto` (default), `json`, `csv`, `xml`.                                      |
 | `--delimiter`, `-d` | `auto` (default), `comma`, `semicolon`, `tab`, `pipe` or the character.      |
@@ -93,6 +93,10 @@ To debug, set the `DevToysGuiDebugEntryPoint` (and `DevToysCliDebugEntryPoint`) 
 DevToys executables, then use the **DevToys GUI** / **DevToys CLI** profiles (Visual Studio) or the
 **Lancer DevToys Debug** configurations (VS Code).
 
+To refresh the wiki screenshots, clone the wiki next to this repository (`../ClassGenerator.wiki`), then run
+`.\generate-docs.ps1` (Windows). It closes DevToys, and restores its settings afterwards.
+The capture tool has its own solution, `tools/ClassGenerator.Docs.sln`: the main solution and the CI do not build it.
+
 ```text
 src/ClassGenerator.DevToys/
 ├── Core/            business logic: readers (JSON/CSV/XML), schema inference, one generator per language
@@ -102,6 +106,8 @@ src/ClassGenerator.DevToys/
 ├── SmartDetection/  CSV clipboard detector
 ├── UI/              GUI tool and CLI command
 └── Utils/           constants, exception, logging
+
+tools/ClassGenerator.DocsCapture/   wiki screenshots (Playwright)
 ```
 
 ---
