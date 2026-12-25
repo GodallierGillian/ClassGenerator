@@ -71,7 +71,7 @@ internal sealed class CSharpGenerator : ICodeGenerator
 
             case InputFormat.Xml:
                 usings.Add("System.Xml.Serialization");
-                if (schema.Classes.Any(c => c.Fields.Any(f => f.IsUnqualified)))
+                if (schema.Classes.Any(c => c.Fields.Any(f => f.XmlNamespace == string.Empty)))
                 {
                     usings.Add("System.Xml.Schema");
                 }
@@ -148,15 +148,14 @@ internal sealed class CSharpGenerator : ICodeGenerator
     /// </summary>
     private static void WriteClass(CodeWriter w, Schema schema, ClassModel model, RecursionDetector recursion)
     {
-        string space = schema.XmlNamespace is null ? string.Empty : $"Namespace = {Naming.Quote(schema.XmlNamespace)}";
         if (model.XmlRootName is not null)
         {
-            w.Line($"[XmlRoot({Naming.Quote(model.XmlRootName)}{(space.Length > 0 ? ", " + space : string.Empty)})]");
+            w.Line($"[XmlRoot({Naming.Quote(model.XmlRootName)}{(model.XmlRootNamespace is null ? string.Empty : $", Namespace = {Naming.Quote(model.XmlRootNamespace)}")})]");
         }
 
-        if (space.Length > 0)
+        if (model.XmlNamespace is not null)
         {
-            w.Line($"[XmlType({space})]");
+            w.Line($"[XmlType(Namespace = {Naming.Quote(model.XmlNamespace)})]");
         }
 
         if (schema.Format == InputFormat.Sql)
@@ -240,8 +239,16 @@ internal sealed class CSharpGenerator : ICodeGenerator
         {
             XmlNodeKind.Attribute => $"[XmlAttribute({Naming.Quote(field.SourceName)}{DataType(field)})]",
             XmlNodeKind.Text => field.Type.Kind == TypeKind.Date ? "[XmlText(DataType = \"date\")]" : "[XmlText]",
-            _ => $"[XmlElement({Naming.Quote(field.SourceName)}{DataType(field)}{(field.IsUnqualified ? ", Form = XmlSchemaForm.Unqualified" : string.Empty)})]",
+            _ => $"[XmlElement({Naming.Quote(field.SourceName)}{DataType(field)}{ElementNamespace(field)})]",
         },
+    };
+
+    /// <summary>Writes the namespace of an element that does not have the one of its class.</summary>
+    private static string ElementNamespace(FieldModel field) => field.XmlNamespace switch
+    {
+        null => string.Empty,
+        "" => ", Form = XmlSchemaForm.Unqualified",
+        _ => $", Namespace = {Naming.Quote(field.XmlNamespace)}",
     };
 
     /// <summary>XmlSerializer does not know DateOnly: a DateTime needs to be told that it has no time.</summary>

@@ -30,6 +30,9 @@ internal static partial class FormatDetector
         if (SqlStartRegex().IsMatch(trimmed) && SqlTableRegex().IsMatch(trimmed))
             return InputFormat.Sql;
 
+        if (DetectDefinitionFile(trimmed) is { } definitionFile)
+            return definitionFile;
+
         string line = FirstSignificantLine(trimmed);
         if (GraphQlStartRegex().IsMatch(line) && GraphQlTypeRegex().IsMatch(trimmed))
             return InputFormat.GraphQl;
@@ -39,6 +42,24 @@ internal static partial class FormatDetector
             return InputFormat.Json;
 
         return YamlLineRegex().IsMatch(line) ? InputFormat.Yaml : InputFormat.Csv;
+    }
+
+    /// <summary>
+    /// Recognizes Protocol Buffers, Avro IDL, Thrift and FlatBuffers from their first keyword, then from a definition
+    /// that only one of them has.
+    /// </summary>
+    private static InputFormat? DetectDefinitionFile(string text)
+    {
+        if (!DefinitionStartRegex().IsMatch(text))
+            return null;
+        if (ProtobufRegex().IsMatch(text))
+            return InputFormat.Protobuf;
+        if (AvroIdlRegex().IsMatch(text))
+            return InputFormat.AvroIdl;
+        if (FlatBuffersRegex().IsMatch(text))
+            return InputFormat.FlatBuffers;
+
+        return ThriftRegex().IsMatch(text) ? InputFormat.Thrift : null;
     }
 
     /// <summary>
@@ -71,6 +92,26 @@ internal static partial class FormatDetector
     /// <summary>GraphQL type with its fields.</summary>
     [GeneratedRegex(@"^[ \t]*(?:extend[ \t]+)?(?:type|input|interface|enum)[ \t]+\w+(?:[ \t]+[^={};\r\n]*)?\s*\{", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
     private static partial Regex GraphQlTypeRegex();
+
+    /// <summary>First keyword of a definition file, after its comments.</summary>
+    [GeneratedRegex(@"^(?>(?:(?://|\#)[^\n]*\n\s*|/\*(?>(?:[^*]+|\*(?!/))*)\*/\s*)*)(?:@\w|(?:syntax|edition)\s*=\s*[""'](?:proto|\d)|(?:package|import|option|message|enum|service|extend|protocol|namespace|schema|record|error|fixed|include|cpp_include|native_include|typedef|const|struct|union|exception|table|attribute|root_type|file_identifier|file_extension|rpc_service)\b(?!\s*[:,|=]))", RegexOptions.CultureInvariant)]
+    private static partial Regex DefinitionStartRegex();
+
+    /// <summary>Version or message of Protocol Buffers.</summary>
+    [GeneratedRegex(@"^[ \t]*(?:(?:syntax|edition)\s*=\s*[""'](?:proto[23]|\d{4})[""']\s*;|message\s+\w+\s*\{)", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+    private static partial Regex ProtobufRegex();
+
+    /// <summary>Protocol or record of Avro IDL.</summary>
+    [GeneratedRegex(@"^[ \t]*(?:protocol|record)\s+[\w`.]+\s*\{", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+    private static partial Regex AvroIdlRegex();
+
+    /// <summary>Table of FlatBuffers.</summary>
+    [GeneratedRegex(@"^[ \t]*table\s+\w+\s*(?:\([^)]*\)\s*)?\{", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+    private static partial Regex FlatBuffersRegex();
+
+    /// <summary>Numbered field of Thrift, e.g. "1: required string name".</summary>
+    [GeneratedRegex(@"(?:^|[{,;(])\s*-?\d+\s*:\s*(?:(?:required|optional)\s+)?[A-Za-z_][\w.]*(?:\s*<|\s+&?\s*\w)", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+    private static partial Regex ThriftRegex();
 
     private const string TomlKey = """(?:[A-Za-z0-9_-]+|"[^"]*"|'[^']*')""";
     private const string TomlDottedKey = TomlKey + @"(?:[ \t]*\.[ \t]*" + TomlKey + ")*";

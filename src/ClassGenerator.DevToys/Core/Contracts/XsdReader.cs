@@ -8,7 +8,7 @@ using ClassGenerator.Utils.Exceptions;
 namespace ClassGenerator.Core.Contracts;
 
 /// <summary>
-/// Reads an XML schema (XSD 1.0) held in one file.
+/// Reads XML schemas (XSD 1.0) held in one file: an XSD, or the ones of a WSDL.
 /// </summary>
 /// <remarks>The fields of a class are read later, from a queue, which allows circular references.</remarks>
 internal sealed class XsdReader
@@ -22,6 +22,10 @@ internal sealed class XsdReader
     private const int MaxParticles = 500_000;
 
     private static readonly XNamespace Xs = "http://www.w3.org/2001/XMLSchema";
+
+    /// <summary>Types of SOAP 1.1, for the arrays of the old services.</summary>
+    private static readonly XNamespace SoapEncoding = "http://schemas.xmlsoap.org/soap/encoding/";
+    private static readonly XNamespace Wsdl = "http://schemas.xmlsoap.org/wsdl/";
 
     /// <summary>Types of the specification; the ones left out are read as text.</summary>
     private static readonly Dictionary<string, TypeKind> BuiltInTypes = new(StringComparer.Ordinal)
@@ -48,26 +52,24 @@ internal sealed class XsdReader
         ["base64Binary"] = TypeKind.Binary,
     };
 
-    private readonly XElement _schema;
+    private readonly IReadOnlyList<XElement> _schemas;
     private readonly TypeRegistry _types;
-    private readonly string _targetNamespace;
 
-    /// <summary>Global definitions by kind and name. Simple and complex types share their names.</summary>
-    private readonly Dictionary<(string Kind, string Name), XElement> _globals = [];
+    /// <summary>Global definitions by kind, namespace and name. Simple and complex types share their names.</summary>
+    private readonly Dictionary<(string Kind, string Namespace, string Name), XElement> _globals = [];
     private readonly Dictionary<XElement, TypeRef> _declared = [];
     private readonly Queue<Action> _pending = new();
     private int _particles;
 
-    private XsdReader(XElement schema, TypeRegistry types)
+    private XsdReader(IReadOnlyList<XElement> schemas, TypeRegistry types)
     {
-        _schema = schema;
+        _schemas = schemas;
         _types = types;
-        _targetNamespace = (string?)schema.Attribute("targetNamespace") ?? string.Empty;
-        foreach (XElement definition in schema.Elements().Where(e => e.Name.Namespace == Xs))
+        foreach (XElement definition in schemas.Elements().Where(e => e.Name.Namespace == Xs))
         {
             string kind = definition.Name.LocalName is "complexType" or "simpleType" ? TypeKindOfDefinition : definition.Name.LocalName;
             if (NameOf(definition) is { } name)
-                _globals.TryAdd((kind, name), definition);
+                _globals.TryAdd((kind, TargetNamespace(definition), name), definition);
         }
     }
 
@@ -84,25 +86,59 @@ internal sealed class XsdReader
     /// <param name="root">Root element.</param>
     /// <param name="types">Receives the classes and enumerations.</param>
     /// <param name="rootName">Name requested for the class of the root element; empty to keep its own.</param>
-    /// <returns>The class of the root element (<c>null</c> when several are possible) and the namespace of the documents.</returns>
+    /// <returns>The class of the root element; <c>null</c> when several are possible.</returns>
     /// <exception cref="ClassGeneratorException">The document is not a schema, or refers to another file.</exception>
-    public static (ClassModel? Root, string? Namespace) Read(XElement root, TypeRegistry types, string rootName)
+    public static ClassModel? Read(XElement root, TypeRegistry types, string rootName)
     {
         if (!IsSchema(root))
             throw new ClassGeneratorException(Strings.Error_NotXsd);
 
-        var reader = new XsdReader(root, types);
-        return (reader.ReadDefinitions(rootName), reader._targetNamespace.Length > 0 ? reader._targetNamespace : null);
+        var reader = new XsdReader([root], types);
+        ClassModel? rootClass = reader.ReadDefinitions(rootName);
+        reader.ReadPending();
+        return rootClass;
     }
+
+    /// <summary>
+    /// Reads the schemas of a WSDL, and its messages made of typed parts.
+    /// </summary>
+    /// <param name="schemas">The schemas, which can refer to one another.</param>
+    /// <param name="messages">The messages: their name and their parts.</param>
+    /// <param name="types">Receives the classes and enumerations.</param>
+    /// <exception cref="ClassGeneratorException">A schema refers to another file.</exception>
+    public static void ReadWsdl(
+        IReadOnlyList<XElement> schemas, IEnumerable<(string Name, IEnumerable<XElement> Parts)> messages, TypeRegistry types)
+    {
+        var reader = new XsdReader(schemas, types);
+        reader.ReadDefinitions(string.Empty);
+        foreach ((string name, IEnumerable<XElement> parts) in messages)
+        {
+            ClassModel model = types.DeclareClass(name);
+            foreach (XElement part in parts)
+            {
+                TypeRef type = reader.ConvertNamedType(part, (string)part.Attribute("type")!, 0);
+                AddField(model, NameOf(part) ?? "part", type, optional: false, many: false, XmlNodeKind.Element);
+            }
+        }
+
+        reader.ReadPending();
+    }
+
+    private static string TargetNamespace(XElement definition)
+        => (string?)SchemaOf(definition)?.Attribute("targetNamespace") ?? string.Empty;
+
+    private static XElement? SchemaOf(XElement definition) => definition.AncestorsAndSelf(Xs + "schema").FirstOrDefault();
+
+    private static string? NullIfEmpty(string text) => text.Length > 0 ? text : null;
 
     private ClassModel? ReadDefinitions(string rootName)
     {
-        List<XElement> elements = _schema.Elements(Xs + "element").Where(e => NameOf(e) is not null && FindComplexType(e) is not null).ToList();
+        List<XElement> elements = _schemas.Elements(Xs + "element").Where(e => NameOf(e) is not null && FindComplexType(e) is not null).ToList();
         XElement? root = elements.Count == 1 ? elements[0] : null;
         if (elements.Count > 1)
         {
             // The root is the only element that no other one uses.
-            HashSet<string> used = _schema.Descendants(Xs + "element").Select(e => (string?)e.Attribute("ref")).OfType<string>().Select(LocalName).ToHashSet();
+            HashSet<string> used = _schemas.Descendants(Xs + "element").Select(e => (string?)e.Attribute("ref")).OfType<string>().Select(LocalName).ToHashSet();
             List<XElement> unused = elements.Where(e => !used.Contains(NameOf(e)!)).ToList();
             root = unused.Count == 1 ? unused[0] : null;
         }
@@ -113,23 +149,30 @@ internal sealed class XsdReader
             XElement type = FindComplexType(root)!;
             rootClass = DeclareClass(type, rootName.Length > 0 ? rootName : NameOf(type) ?? NameOf(root)!).Class;
             rootClass!.XmlRootName = NameOf(root);
+            rootClass.XmlRootNamespace = NullIfEmpty(TargetNamespace(root));
         }
 
         // Named types first: they keep their exact names.
-        foreach (XElement type in _schema.Elements(Xs + "complexType").Where(t => NameOf(t) is not null))
+        foreach (XElement type in _schemas.Elements(Xs + "complexType").Where(t => NameOf(t) is not null))
             DeclareClass(type, NameOf(type)!);
-        foreach (XElement type in _schema.Elements(Xs + "simpleType").Where(t => NameOf(t) is not null))
+        foreach (XElement type in _schemas.Elements(Xs + "simpleType").Where(t => NameOf(t) is not null))
             ConvertSimpleType(type, NameOf(type)!, null, 0);
         foreach (XElement element in elements)
         {
-            if (ConvertDeclaration(element, NameOf(element)!, null).Class is { } model)
-                model.XmlRootName ??= NameOf(element);
+            if (ConvertDeclaration(element, NameOf(element)!, null).Class is { XmlRootName: null } model)
+            {
+                model.XmlRootName = NameOf(element);
+                model.XmlRootNamespace = NullIfEmpty(TargetNamespace(element));
+            }
         }
 
+        return rootClass;
+    }
+
+    private void ReadPending()
+    {
         while (_pending.TryDequeue(out Action? action))
             action();
-
-        return rootClass;
     }
 
     /// <summary>Gets the complex type of an element, written inside it or named.</summary>
@@ -152,11 +195,15 @@ internal sealed class XsdReader
     {
         int colon = qualifiedName.IndexOf(':');
         XNamespace? space = colon < 0 ? context.GetDefaultNamespace() : context.GetNamespaceOfPrefix(qualifiedName[..colon]);
-        if (space == Xs)
+        if (space == Xs || space == SoapEncoding)
             return null;
 
-        bool isLocal = space is not null && (space.NamespaceName.Length == 0 || space.NamespaceName == _targetNamespace);
-        return isLocal && _globals.TryGetValue((kind, LocalName(qualifiedName)), out XElement? definition)
+        // A name without prefix nor default namespace is accepted as one of the same schema.
+        string name = LocalName(qualifiedName);
+        if (space is not null && _globals.TryGetValue((kind, space.NamespaceName, name), out XElement? definition))
+            return definition;
+
+        return space == XNamespace.None && _globals.TryGetValue((kind, TargetNamespace(context), name), out definition)
             ? definition
             : throw ClassGeneratorException.Format(Strings.Error_UnresolvedReference, qualifiedName);
     }
@@ -167,6 +214,7 @@ internal sealed class XsdReader
             return known;
 
         ClassModel model = _types.DeclareClass(name, parent);
+        model.XmlNamespace = NullIfEmpty(TargetNamespace(complexType));
         TypeRef type = TypeRef.ObjectOf(model);
         _declared[complexType] = type;
         _pending.Enqueue(() => AddContent(model, complexType, attributesOnly: false, 0));
@@ -295,13 +343,13 @@ internal sealed class XsdReader
 
         // An element of the target namespace, unless the schema leaves the local ones without namespace.
         bool isReference = element.Attribute("ref") is not null;
-        string form = (string?)element.Attribute("form") ?? (string?)_schema.Attribute("elementFormDefault") ?? "unqualified";
-        bool unqualified = _targetNamespace.Length > 0 && !isReference && form != "qualified";
+        string form = (string?)element.Attribute("form") ?? (string?)SchemaOf(element)?.Attribute("elementFormDefault") ?? "unqualified";
         if (isReference)
             element = Find(element, "element", (string)element.Attribute("ref")!) ?? element;
 
+        string elementNamespace = isReference || form == "qualified" ? TargetNamespace(element) : string.Empty;
         if (NameOf(element) is { } name)
-            AddField(model, name, ConvertDeclaration(element, name, isReference ? null : model.Name), optional, many, XmlNodeKind.Element, unqualified);
+            AddField(model, name, ConvertDeclaration(element, name, isReference ? null : model.Name), optional, many, XmlNodeKind.Element, elementNamespace);
     }
 
     private void AddAttributes(ClassModel model, XElement holder, int depth)
@@ -322,7 +370,13 @@ internal sealed class XsdReader
                 {
                     if (reference.StartsWith("xml:", StringComparison.Ordinal))
                         continue; // xml:lang, xml:space… belong to XML itself.
-                    attribute = Find(child, "attribute", reference)!;
+                    if (Find(child, "attribute", reference) is not { } definition)
+                    {
+                        AddSoapArray(model, child);
+                        continue;
+                    }
+
+                    attribute = definition;
                 }
 
                 string use = (string?)child.Attribute("use") ?? "optional";
@@ -336,17 +390,29 @@ internal sealed class XsdReader
     /// Adds a field. An element met twice becomes a list; an attribute met twice is redefined by the derived type.
     /// </summary>
     private static void AddField(
-        ClassModel model, string name, TypeRef type, bool optional, bool many, XmlNodeKind kind, bool unqualified = false)
+        ClassModel model, string name, TypeRef type, bool optional, bool many, XmlNodeKind kind, string? elementNamespace = null)
     {
         int existing = model.Fields.FindIndex(f => f.SourceName == name && f.XmlKind == kind);
         many |= existing >= 0 && kind == XmlNodeKind.Element;
 
         // A missing list and an empty one are the same document.
-        var field = new FieldModel(name, many ? TypeRef.ListOf(type) : type, optional && !many, kind) { IsUnqualified = unqualified };
+        var field = new FieldModel(name, many ? TypeRef.ListOf(type) : type, optional && !many, kind)
+        {
+            XmlNamespace = elementNamespace == (model.XmlNamespace ?? string.Empty) ? null : elementNamespace,
+        };
         if (existing >= 0)
             model.Fields[existing] = field;
         else
             model.Fields.Add(field);
+    }
+
+    /// <summary>
+    /// Adds the items of a SOAP 1.1 array: &lt;attribute ref="soapenc:arrayType" wsdl:arrayType="tns:User[]"/&gt;.
+    /// </summary>
+    private void AddSoapArray(ClassModel model, XElement attribute)
+    {
+        if ((string?)attribute.Attribute(Wsdl + "arrayType") is { } arrayType && arrayType.IndexOf('[') is > 0 and int bracket)
+            AddField(model, "item", ConvertNamedType(attribute, arrayType[..bracket], 0), optional: false, many: true, XmlNodeKind.Element);
     }
 
     private static bool IsRepeated(XElement particle)

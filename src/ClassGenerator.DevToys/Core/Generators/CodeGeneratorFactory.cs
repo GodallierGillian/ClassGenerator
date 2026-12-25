@@ -77,6 +77,9 @@ internal static class CodeGeneratorFactory
         InputFormat.Xsd => "XSD",
         InputFormat.GraphQl => "GraphQL",
         InputFormat.Sql => "SQL",
+        InputFormat.Wsdl => "WSDL",
+        InputFormat.Protobuf => "Protocol Buffers",
+        InputFormat.AvroIdl => "Avro IDL",
         _ => format.ToString(),
     };
 

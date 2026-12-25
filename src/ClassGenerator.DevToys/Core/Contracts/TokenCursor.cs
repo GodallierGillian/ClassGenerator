@@ -35,8 +35,10 @@ internal readonly record struct Token(TokenKind Kind, string Text, int Line);
 /// </summary>
 /// <param name="tokens">The tokens, without the final <see cref="TokenKind.End"/>.</param>
 /// <param name="formatName">Name of the format, for the error messages.</param>
-internal sealed class TokenCursor(IReadOnlyList<Token> tokens, string formatName)
+/// <param name="ignoreCase">Whether keywords can be written in any case.</param>
+internal sealed class TokenCursor(IReadOnlyList<Token> tokens, string formatName, bool ignoreCase = false)
 {
+    private readonly StringComparison _comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
     private int _index;
 
     /// <summary>Gets the current token.</summary>
@@ -58,13 +60,16 @@ internal sealed class TokenCursor(IReadOnlyList<Token> tokens, string formatName
         return token;
     }
 
-    /// <summary>Tells whether the current tokens are these keywords or symbols, whatever their case.</summary>
+    /// <summary>Moves back to the previous token, to report it.</summary>
+    public void Back() => _index--;
+
+    /// <summary>Tells whether the current tokens are these keywords or symbols.</summary>
     public bool Is(params string[] texts)
     {
         for (int i = 0; i < texts.Length; i++)
         {
             Token token = Peek(i);
-            if (token.Kind is not (TokenKind.Name or TokenKind.Symbol) || !token.Text.Equals(texts[i], StringComparison.OrdinalIgnoreCase))
+            if (token.Kind is not (TokenKind.Name or TokenKind.Symbol) || !token.Text.Equals(texts[i], _comparison))
                 return false;
         }
 
@@ -90,6 +95,34 @@ internal sealed class TokenCursor(IReadOnlyList<Token> tokens, string formatName
 
     /// <summary>Reads an identifier, which is required.</summary>
     public string Name() => Current.Kind is TokenKind.Name or TokenKind.QuotedName ? Next().Text : throw Unexpected();
+
+    /// <summary>Reads "a.b.c", which is required. A leading dot is kept.</summary>
+    public string QualifiedName()
+    {
+        string name = Take(".") ? "." + Name() : Name();
+        while (Take("."))
+            name += "." + Name();
+
+        return name;
+    }
+
+    /// <summary>Moves past a token, or past the whole group it opens.</summary>
+    public void SkipToken()
+    {
+        if (AtEnd)
+            throw Unexpected();
+        if (Is("(") || Is("[") || Is("{"))
+            SkipGroup();
+        else
+            _index++;
+    }
+
+    /// <summary>Moves past the next semicolon.</summary>
+    public void SkipStatement()
+    {
+        while (!Take(";"))
+            SkipToken();
+    }
 
     /// <summary>Moves past the group that the current token opens: "(…)", "[…]" or "{…}".</summary>
     public void SkipGroup()

@@ -28,6 +28,12 @@ public sealed class ClassModel
     /// <summary>Gets or sets the name of the XML root element holding the class; <c>null</c> when it is never a root.</summary>
     public string? XmlRootName { get; set; }
 
+    /// <summary>Gets or sets the namespace of the XML root element; <c>null</c> without one.</summary>
+    public string? XmlRootNamespace { get; set; }
+
+    /// <summary>Gets or sets the XML namespace of the class, which its elements share; <c>null</c> without one.</summary>
+    public string? XmlNamespace { get; set; }
+
     /// <summary>Gets or sets the SQL schema of the table, when the script gives it.</summary>
     public string? SourceSchema { get; set; }
 }

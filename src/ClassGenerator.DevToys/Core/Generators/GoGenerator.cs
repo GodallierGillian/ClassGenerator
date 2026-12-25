@@ -53,7 +53,7 @@ internal sealed class GoGenerator : ICodeGenerator
 
         if (schema.Format == InputFormat.Sql
             ? schema.Uses(TypeKind.Date) || schema.Uses(TypeKind.DateTime) || schema.Uses(TypeKind.LocalDateTime)
-            : schema.Uses(TypeKind.DateTime) && schema.Format != InputFormat.Xml)
+            : schema.Uses(TypeKind.LocalDateTime) || (schema.Uses(TypeKind.DateTime) && schema.Format != InputFormat.Xml))
         {
             imports.Add("time");
         }

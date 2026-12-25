@@ -47,7 +47,7 @@
     <value>JSON, CSV, XML, YAML and TOML to code class generator</value>
   </data>
   <data name="SearchKeywords" xml:space="preserve">
-    <value>json csv xml yaml yml toml schema openapi swagger asyncapi avro avsc xsd graphql sql ddl jpa entity table class model dto struct interface record dataclass generator quicktype csharp c# typescript go golang python rust java parser deserialize schema</value>
+    <value>json csv xml yaml yml toml schema openapi swagger asyncapi avro avsc xsd graphql sql ddl jpa entity table wsdl soap protobuf proto grpc avdl thrift flatbuffers fbs class model dto struct interface record dataclass generator quicktype csharp c# typescript go golang python rust java parser deserialize schema</value>
   </data>
   <data name="Configuration_Title" xml:space="preserve">
     <value>Configuration</value>
@@ -163,6 +163,9 @@
   <data name="Error_NotXsd" xml:space="preserve">
     <value>This document is not an XSD: its root element must be xs:schema.</value>
   </data>
+  <data name="Error_NotWsdl" xml:space="preserve">
+    <value>This document is not a WSDL: its root element must be definitions (1.1) or description (2.0).</value>
+  </data>
   <data name="Error_XmlNoRoot" xml:space="preserve">
     <value>The XML document has no root element.</value>
   </data>
@@ -191,7 +194,7 @@
     <comment>{0} path, {1} system message.</comment>
   </data>
   <data name="Cli_Description" xml:space="preserve">
-    <value>Generate classes (C#, Go, Java, Python, Rust, TypeScript) from a document (JSON, CSV, XML, YAML, TOML) or a contract (JSON Schema, OpenAPI, AsyncAPI, Avro, XSD, GraphQL, SQL).</value>
+    <value>Generate classes (C#, Go, Java, Python, Rust, TypeScript) from a document (JSON, CSV, XML, YAML, TOML) or a contract (OpenAPI, JSON Schema, XSD, SQL, Protocol Buffers…).</value>
   </data>
   <data name="Cli_Option_Input" xml:space="preserve">
     <value>Source document as text. To read a pipe, put -i last.</value>
@@ -203,7 +206,7 @@
     <value>Target language: csharp (cs), go, java, python (py), rust (rs) or typescript (ts). Default: csharp.</value>
   </data>
   <data name="Cli_Option_Format" xml:space="preserve">
-    <value>Source format: auto, json, csv, xml, yaml, toml, jsonschema, openapi, asyncapi, avro, xsd, graphql or sql. Default: auto.</value>
+    <value>Source format: auto, json, csv, xml, yaml, toml, jsonschema, openapi, asyncapi, avro, xsd, graphql, sql, wsdl, protobuf, avroidl, thrift or flatbuffers. Default: auto.</value>
   </data>
   <data name="Cli_Option_Delimiter" xml:space="preserve">
     <value>CSV separator: auto, comma, semicolon, tab, pipe or the character itself. Default: auto.</value>

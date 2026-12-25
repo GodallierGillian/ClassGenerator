@@ -24,6 +24,7 @@ internal sealed class JavaGenerator : ICodeGenerator
     [
         (TypeKind.Map, "java.util.Map"),
         (TypeKind.Date, "java.time.LocalDate"),
+        (TypeKind.LocalDateTime, "java.time.LocalDateTime"),
         (TypeKind.Decimal, "java.math.BigDecimal"),
     ];
 
@@ -215,7 +216,7 @@ internal sealed class JavaGenerator : ICodeGenerator
     {
         if (model.XmlRootName is not null)
         {
-            string space = schema.XmlNamespace is null ? string.Empty : $", namespace = {Naming.Quote(schema.XmlNamespace)}";
+            string space = model.XmlRootNamespace is null ? string.Empty : $", namespace = {Naming.Quote(model.XmlRootNamespace)}";
             w.Line($"@JacksonXmlRootElement(localName = {Naming.Quote(model.XmlRootName)}{space})");
         }
 
@@ -294,7 +295,7 @@ internal sealed class JavaGenerator : ICodeGenerator
     /// Tells whether Jackson needs the module of the java.time types.
     /// </summary>
     private static bool UsesJavaTime(Schema schema) =>
-        schema.Uses(TypeKind.Date) || (schema.Uses(TypeKind.DateTime) && schema.Format != InputFormat.Xml);
+        schema.Uses(TypeKind.Date) || schema.Uses(TypeKind.LocalDateTime) || (schema.Uses(TypeKind.DateTime) && schema.Format != InputFormat.Xml);
 
     /// <summary>
     /// Writes the expression converting a string to the Java type of an XML text node.

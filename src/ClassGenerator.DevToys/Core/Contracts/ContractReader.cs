@@ -7,7 +7,7 @@ using ClassGenerator.Utils.Exceptions;
 namespace ClassGenerator.Core.Contracts;
 
 /// <summary>
-/// Builds a <see cref="Schema"/> from a contract (JSON Schema, OpenAPI, AsyncAPI, Avro, XSD, GraphQL, SQL), which declares its types:
+/// Builds a <see cref="Schema"/> from a contract (JSON Schema, OpenAPI, Avro, XSD, SQL, Protocol Buffers…), which declares its types:
 /// nothing is inferred from samples.
 /// </summary>
 internal static class ContractReader
@@ -19,7 +19,15 @@ internal static class ContractReader
     /// <returns><c>true</c> for a contract.</returns>
     public static bool IsContract(InputFormat format)
         => format is InputFormat.JsonSchema or InputFormat.OpenApi or InputFormat.AsyncApi or InputFormat.Avro
-            or InputFormat.Xsd or InputFormat.GraphQl or InputFormat.Sql;
+            or InputFormat.Xsd or InputFormat.Wsdl || HasOwnLanguage(format);
+
+    /// <summary>
+    /// Tells whether a contract is written in its own language, rather than in JSON, YAML or XML.
+    /// </summary>
+    /// <param name="format">A format.</param>
+    /// <returns><c>true</c> for its own language.</returns>
+    public static bool HasOwnLanguage(InputFormat format)
+        => format is InputFormat.GraphQl or InputFormat.Sql or InputFormat.Protobuf or InputFormat.AvroIdl or InputFormat.Thrift or InputFormat.FlatBuffers;
 
     /// <summary>
     /// Recognizes a contract from the properties its specification requires.
@@ -65,34 +73,52 @@ internal static class ContractReader
     /// <exception cref="ClassGeneratorException">The contract is invalid or describes no type.</exception>
     public static Schema Read(InputFormat format, string input, string rootName)
     {
-        var types = new TypeRegistry();
-        switch (format)
+        if (format is InputFormat.Xsd or InputFormat.Wsdl)
+            return Read(format, XmlDocumentReader.Load(input), rootName);
+        if (!HasOwnLanguage(format))
+            return Read(format, Load(input), rootName);
+
+        Action<string, TypeRegistry> read = format switch
         {
-            case InputFormat.Xsd:
-                return ReadXsd(XmlDocumentReader.Load(input), rootName);
-            case InputFormat.GraphQl:
-                GraphQlReader.Read(input, types);
-                return Build(format, InputFormat.Json, types, null);
-            case InputFormat.Sql:
-                SqlReader.Read(input, types);
-                return Build(format, InputFormat.Sql, types, null);
-            default:
-                return Read(format, Load(input), rootName);
-        }
+            InputFormat.GraphQl => GraphQlReader.Read,
+            InputFormat.Sql => SqlReader.Read,
+            InputFormat.Protobuf => ProtobufReader.Read,
+            InputFormat.AvroIdl => AvroIdlReader.Read,
+            InputFormat.Thrift => ThriftReader.Read,
+            InputFormat.FlatBuffers => FlatBuffersReader.Read,
+            _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
+        };
+        var types = new TypeRegistry();
+        read(input, types);
+        return Build(format, format == InputFormat.Sql ? InputFormat.Sql : InputFormat.Json, types, null);
     }
 
     /// <summary>
-    /// Reads the types of an XML schema.
+    /// Recognizes a contract from the root element of an XML document.
     /// </summary>
-    /// <param name="schema">Root element of the schema.</param>
-    /// <param name="rootName">Name requested for the main class; empty to use the one of the schema.</param>
+    /// <param name="root">Root element.</param>
+    /// <returns>The contract format, or <c>null</c> for plain data.</returns>
+    public static InputFormat? Detect(XElement root)
+        => XsdReader.IsSchema(root) ? InputFormat.Xsd : WsdlReader.IsWsdl(root) ? InputFormat.Wsdl : null;
+
+    /// <summary>
+    /// Reads the types of a contract written in XML.
+    /// </summary>
+    /// <param name="format">Contract format.</param>
+    /// <param name="document">Root element of the contract.</param>
+    /// <param name="rootName">Name requested for the main class; empty to use the one of the contract.</param>
     /// <returns>The schema.</returns>
-    /// <exception cref="ClassGeneratorException">The schema is invalid or describes no type.</exception>
-    public static Schema ReadXsd(XElement schema, string rootName)
+    /// <exception cref="ClassGeneratorException">The contract is invalid or describes no type.</exception>
+    public static Schema Read(InputFormat format, XElement document, string rootName)
     {
         var types = new TypeRegistry();
-        (ClassModel? root, string? xmlNamespace) = XsdReader.Read(schema, types, rootName);
-        return Build(InputFormat.Xsd, InputFormat.Xml, types, root is null ? null : TypeRef.ObjectOf(root), xmlNamespace);
+        ClassModel? root = null;
+        if (format == InputFormat.Wsdl)
+            WsdlReader.Read(document, types);
+        else
+            root = XsdReader.Read(document, types, rootName);
+
+        return Build(format, InputFormat.Xml, types, root is null ? null : TypeRef.ObjectOf(root));
     }
 
     /// <summary>
@@ -128,7 +154,7 @@ internal static class ContractReader
         return Build(format, InputFormat.Json, types, root);
     }
 
-    private static Schema Build(InputFormat source, InputFormat format, TypeRegistry types, TypeRef? root, string? xmlNamespace = null)
+    private static Schema Build(InputFormat source, InputFormat format, TypeRegistry types, TypeRef? root)
     {
         if (types.Classes.Count == 0 && types.Enums.Count == 0)
             throw ClassGeneratorException.Format(Strings.Error_NoType, Generators.CodeGeneratorFactory.FormatName(source));
@@ -143,7 +169,6 @@ internal static class ContractReader
             ',')
         {
             Source = source,
-            XmlNamespace = xmlNamespace,
             Enums = types.Enums,
             HasRoot = rootClass is not null,
         };

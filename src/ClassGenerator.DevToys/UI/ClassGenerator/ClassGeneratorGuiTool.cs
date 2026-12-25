@@ -18,7 +18,7 @@ using Keys = ClassGenerator.Utils.Constants.AppConstants.SettingKeys;
 namespace ClassGenerator.UI.ClassGenerator;
 
 /// <summary>
-/// Graphical tool: paste a document (JSON, CSV, XML, YAML, TOML) or a contract (JSON Schema, OpenAPI, AsyncAPI, Avro, XSD, GraphQL, SQL) on the left, get the matching classes
+/// Graphical tool: paste a document (JSON, CSV, XML, YAML, TOML) or a contract (OpenAPI, XSD, SQL, Protocol Buffers…) on the left, get the matching classes
 /// (and optionally their parsing code) in C#, Go, Java, Python, Rust or TypeScript on the right.
 /// </summary>
 [Export(typeof(IGuiTool))]
@@ -232,7 +232,12 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
                                 Item("Avro (.avsc)", InputFormat.Avro),
                                 Item("XSD", InputFormat.Xsd),
                                 Item("GraphQL", InputFormat.GraphQl),
-                                Item("SQL (CREATE TABLE)", InputFormat.Sql)),
+                                Item("SQL (CREATE TABLE)", InputFormat.Sql),
+                                Item("WSDL", InputFormat.Wsdl),
+                                Item("Protocol Buffers (.proto)", InputFormat.Protobuf),
+                                Item("Avro IDL (.avdl)", InputFormat.AvroIdl),
+                                Item("Thrift", InputFormat.Thrift),
+                                Item("FlatBuffers (.fbs)", InputFormat.FlatBuffers)),
                         Setting("cg-delimiter")
                             .Title(Strings.Delimiter_Title)
                             .Description(Strings.Delimiter_Description)
@@ -358,7 +363,7 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
     private void UpdateInputHighlighting(GenerationRequest request)
     {
         // The other contracts are written in JSON, YAML or XML.
-        bool detect = ContractReader.IsContract(request.Format) && request.Format is not (InputFormat.GraphQl or InputFormat.Sql);
+        bool detect = ContractReader.IsContract(request.Format) && !ContractReader.HasOwnLanguage(request.Format);
         InputFormat format = detect ? InputFormat.Auto : request.Format;
         _input.Language(FormatDetector.Resolve(format, request.Input) switch
         {
@@ -367,6 +372,7 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
             InputFormat.Yaml => "yaml",
             InputFormat.GraphQl => "graphql",
             InputFormat.Sql => "sql",
+            InputFormat.Protobuf => "proto",
             InputFormat.Toml => "ini", // The editor has no TOML highlighting.
             _ => "plaintext",
         });

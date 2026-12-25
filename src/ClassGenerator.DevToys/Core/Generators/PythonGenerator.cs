@@ -30,8 +30,9 @@ internal sealed class PythonGenerator : ICodeGenerator
     {
         var w = new CodeWriter();
 
-        // Avro libraries and database drivers give values that are already converted (dates, decimals), unlike a document.
-        bool parser = options.IncludeParser && schema.Source is not (InputFormat.Avro or InputFormat.Sql);
+        // Database drivers and the libraries of binary formats give values that are already converted, unlike a document.
+        bool parser = options.IncludeParser && schema.Source is not (InputFormat.Sql or InputFormat.Avro or InputFormat.AvroIdl
+            or InputFormat.Protobuf or InputFormat.Thrift or InputFormat.FlatBuffers);
         bool usesDates = schema.Uses(TypeKind.Date) || schema.Uses(TypeKind.DateTime) || schema.Uses(TypeKind.LocalDateTime);
 
         string version = parser && schema.Format == InputFormat.Toml ? "3.11" : "3.9"; // tomllib
@@ -76,8 +77,12 @@ internal sealed class PythonGenerator : ICodeGenerator
             w.Line("from enum import Enum");
         }
 
-        w.Line("from typing import Any, Callable, Optional, TypeVar");
-        w.Line();
+        w.Line(parser ? "from typing import Any, Callable, Optional, TypeVar" : "from typing import Any, Optional");
+        if (parser)
+        {
+            w.Line();
+        }
+
         if (parser && schema.Format == InputFormat.Yaml)
         {
             w.Line("import yaml");
@@ -175,7 +180,7 @@ internal sealed class PythonGenerator : ICodeGenerator
                     WriteFactory(w, model, names, order, "from_row", "row: dict[str, str]", f => CsvValue(f));
                     break;
                 case InputFormat.Xml:
-                    WriteFactory(w, model, names, order, "from_element", "element: ET.Element", f => XmlValue(f, schema.XmlNamespace is not null));
+                    WriteFactory(w, model, names, order, "from_element", "element: ET.Element", f => XmlValue(f, schema.HasXmlNamespaces));
                     break;
             }
         });

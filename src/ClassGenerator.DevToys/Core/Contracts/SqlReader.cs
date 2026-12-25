@@ -98,7 +98,7 @@ internal sealed class SqlReader
 
     private SqlReader(string input, TypeRegistry types)
     {
-        _tokens = new TokenCursor(Tokenize(input), "SQL");
+        _tokens = new TokenCursor(Tokenize(input), "SQL", ignoreCase: true);
         _types = types;
     }
 

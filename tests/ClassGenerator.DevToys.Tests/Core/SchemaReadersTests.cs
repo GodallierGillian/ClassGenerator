@@ -119,7 +119,7 @@ public sealed class SchemaReadersTests
         List<FieldModel> fields = schema.RootClass.Fields;
 
         Assert.True(schema.HasRoot);
-        Assert.Equal(("OrderType", "order", "urn:shop"), (schema.RootClass.Name, schema.RootClass.XmlRootName, schema.XmlNamespace));
+        Assert.Equal(("OrderType", "order", "urn:shop"), (schema.RootClass.Name, schema.RootClass.XmlRootName, schema.RootClass.XmlNamespace));
         Assert.Equal(["id", "version", "day", "line", "price", "card", "cash", "parent"], fields.Select(f => f.SourceName));
         Assert.Equal(
             [TypeKind.Integer, TypeKind.String, TypeKind.Date, TypeKind.List, TypeKind.Object, TypeKind.Enum, TypeKind.Boolean, TypeKind.Object],

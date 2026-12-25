@@ -2,7 +2,7 @@
 
 🇬🇧 English · [🇫🇷 Français](#français)
 
-Paste a document (**JSON, CSV, XML, YAML, TOML**) or a contract (**JSON Schema, OpenAPI, AsyncAPI, Avro, XSD, GraphQL, SQL**) and instantly get the matching classes, structs or interfaces in
+Paste a document (**JSON, CSV, XML, YAML, TOML**) or a contract (**JSON Schema, OpenAPI, AsyncAPI, Avro, XSD, GraphQL, SQL, WSDL, Protocol Buffers, Thrift, FlatBuffers**) and instantly get the matching classes, structs or interfaces in
 **C#, Go, Java, Python, Rust or TypeScript**, with optional **parsing code**, for [DevToys 2](https://devtoys.app).
 The extension is available in **English and French** (it follows the DevToys language).
 
@@ -31,7 +31,8 @@ public class Root
 
 - **Sources**: JSON (comments and trailing commas tolerated), CSV with a header row (separator `,` `;` tab `|`,
   detected automatically), XML (attributes, text, repeated elements), YAML 1.2 (anchors, merge keys), TOML.
-- **Contracts**: JSON Schema, OpenAPI 3 / Swagger 2, AsyncAPI 2 / 3 and Avro (`.avsc`), in JSON or YAML; XSD; GraphQL schemas;
+- **Contracts**: JSON Schema, OpenAPI 3 / Swagger 2, AsyncAPI 2 / 3 and Avro (`.avsc`), in JSON or YAML; XSD; WSDL; GraphQL schemas;
+  Protocol Buffers (`.proto`), Avro IDL (`.avdl`), Thrift (`.thrift`), FlatBuffers (`.fbs`);
   SQL `CREATE TABLE` (PostgreSQL, MySQL, SQL Server, Oracle, SQLite), as JPA entities in Java. Types come from the contract:
   enumerations, dictionaries, dates, required fields, `$ref` (circular ones included).
 - **Targets** and libraries used by the parsing code:
@@ -74,7 +75,7 @@ devtoys.cli cg --input "{\"id\": 1}" -l ts --root User
 | `--input`, `-i`     | Source document as text. Put `-i` last to read a pipe (`cat x.json \| … -i`). |
 | `--file`, `-f`      | Source file.                                                                 |
 | `--language`, `-l`  | `csharp`, `go`, `java`, `python`, `rust`, `typescript` (or `cs`, `py`, `rs`, `ts`). |
-| `--format`          | `auto` (default), `json`, `csv`, `xml`, `yaml`, `toml`, `jsonschema`, `openapi`, `asyncapi`, `avro`, `xsd`, `graphql`, `sql`. |
+| `--format`          | `auto` (default), `json`, `csv`, `xml`, `yaml`, `toml`, `jsonschema`, `openapi`, `asyncapi`, `avro`, `xsd`, `graphql`, `sql`, `wsdl`, `protobuf`, `avroidl`, `thrift`, `flatbuffers`. |
 | `--delimiter`, `-d` | `auto` (default), `comma`, `semicolon`, `tab`, `pipe` or the character.      |
 | `--root`, `-r`      | Root class name.                                                             |
 | `--parser`, `-p`    | Also generate the parsing code.                                              |
@@ -92,9 +93,12 @@ Exit codes: `0` success, `1` invalid option or document, `2` unexpected error.
 - Contracts: data classes only, no client nor server code. `$ref` to other files are refused, `allOf` is flattened,
   and a choice between different types (`oneOf`, `anyOf`, Avro unions) becomes `object`, `any`, `JsonNode`…
 - Contracts: `--parser` only applies to a JSON Schema describing an object or a list of objects, and to an XSD with a single root element
-  (Python also gets `from_dict` for OpenAPI, AsyncAPI and GraphQL); `--root` is ignored for OpenAPI, AsyncAPI, GraphQL and SQL.
+  (Python also gets `from_dict` for OpenAPI, AsyncAPI and GraphQL, and `from_element` for WSDL); `--root` is only used for JSON Schema, XSD and Avro.
 - XSD: one file (no `import` nor `include`); inheritance is flattened; `xs:list` and `xs:union` are text; `xs:any` and `xml:*` attributes are left out.
 - GraphQL: operations (`Query`, `Mutation`, `Subscription`) and arguments are left out; unions and unknown scalars are untyped.
+- WSDL: requests and responses only, without the SOAP envelope.
+- Protocol Buffers, Avro IDL, Thrift, FlatBuffers: data classes without binary serialization; services are left out; types of imported files
+  are refused, except the ones of `google.protobuf`. Protocol Buffers fields take their JSON name (`user_id` is `userId`).
 - SQL: foreign keys stay plain columns; C# enumerations stay `string`; a Java one too when its values are not valid constant names.
 - C#: the generated enumerations need .NET 9 or the System.Text.Json 9 package.
 - TOML dates have no type of their own: they become `object`, `any`, `JsonNode`…
@@ -138,7 +142,7 @@ tools/ClassGenerator.DocsCapture/   wiki screenshots (Playwright)
 
 ## Français
 
-Collez un document (**JSON, CSV, XML, YAML, TOML**) ou un contrat (**JSON Schema, OpenAPI, AsyncAPI, Avro, XSD, GraphQL, SQL**) et obtenez instantanément les classes, structures ou interfaces correspondantes
+Collez un document (**JSON, CSV, XML, YAML, TOML**) ou un contrat (**JSON Schema, OpenAPI, AsyncAPI, Avro, XSD, GraphQL, SQL, WSDL, Protocol Buffers, Thrift, FlatBuffers**) et obtenez instantanément les classes, structures ou interfaces correspondantes
 en **C#, Go, Java, Python, Rust ou TypeScript**, avec en option le **code de parsing**, pour [DevToys 2](https://devtoys.app).
 L'extension est disponible en **anglais et en français** (elle suit la langue de DevToys).
 
@@ -146,7 +150,8 @@ L'extension est disponible en **anglais et en français** (elle suit la langue d
 
 - **Sources** : JSON (commentaires et virgules finales tolérés), CSV avec ligne d'en-tête (séparateur `,` `;` tabulation `|`
   détecté automatiquement), XML (attributs, texte, éléments répétés), YAML 1.2 (ancres, clés de fusion), TOML.
-- **Contrats** : JSON Schema, OpenAPI 3 / Swagger 2, AsyncAPI 2 / 3 et Avro (`.avsc`), en JSON ou YAML ; XSD ; schémas GraphQL ;
+- **Contrats** : JSON Schema, OpenAPI 3 / Swagger 2, AsyncAPI 2 / 3 et Avro (`.avsc`), en JSON ou YAML ; XSD ; WSDL ; schémas GraphQL ;
+  Protocol Buffers (`.proto`), Avro IDL (`.avdl`), Thrift (`.thrift`), FlatBuffers (`.fbs`) ;
   SQL `CREATE TABLE` (PostgreSQL, MySQL, SQL Server, Oracle, SQLite), en entités JPA pour Java. Les types viennent du contrat :
   énumérations, dictionnaires, dates, champs obligatoires, `$ref` (y compris circulaires).
 - **Cibles** : C#, Go, Java 16+, Python 3.9+, Rust, TypeScript, avec les bibliothèques indiquées dans les tableaux ci-dessus.
@@ -166,9 +171,12 @@ L'extension est disponible en **anglais et en français** (elle suit la langue d
 - Contrats : classes de données seulement, sans code client ni serveur. Les `$ref` vers d'autres fichiers sont refusés, `allOf` est aplati,
   et un choix entre types différents (`oneOf`, `anyOf`, unions Avro) devient `object`, `any`, `JsonNode`…
 - Contrats : `--parser` ne s'applique qu'à un JSON Schema décrivant un objet ou une liste d'objets, et à un XSD avec un seul élément racine
-  (Python reçoit aussi `from_dict` pour OpenAPI, AsyncAPI et GraphQL) ; `--root` est ignoré pour OpenAPI, AsyncAPI, GraphQL et SQL.
+  (Python reçoit aussi `from_dict` pour OpenAPI, AsyncAPI et GraphQL, et `from_element` pour WSDL) ; `--root` ne sert que pour JSON Schema, XSD et Avro.
 - XSD : un seul fichier (ni `import` ni `include`) ; l'héritage est aplati ; `xs:list` et `xs:union` sont du texte ; `xs:any` et les attributs `xml:*` sont omis.
 - GraphQL : les opérations (`Query`, `Mutation`, `Subscription`) et les arguments sont omis ; les unions et les scalaires inconnus ne sont pas typés.
+- WSDL : requêtes et réponses seulement, sans l'enveloppe SOAP.
+- Protocol Buffers, Avro IDL, Thrift, FlatBuffers : classes de données sans sérialisation binaire ; les services sont omis ; les types de fichiers importés
+  sont refusés, sauf ceux de `google.protobuf`. Les champs Protocol Buffers prennent leur nom JSON (`user_id` devient `userId`).
 - SQL : les clés étrangères restent de simples colonnes ; les énumérations restent des `string` en C#, et en Java si leurs valeurs ne sont pas des noms de constantes valides.
 - C# : les énumérations générées demandent .NET 9 ou le paquet System.Text.Json 9.
 - Les dates TOML n'ont pas de type dédié : elles deviennent `object`, `any`, `JsonNode`…

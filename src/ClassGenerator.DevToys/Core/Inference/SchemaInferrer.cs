@@ -89,8 +89,8 @@ internal sealed partial class SchemaInferrer
             case InputFormat.Xml:
                 {
                     XElement document = XmlDocumentReader.Load(input);
-                    if (detect && XsdReader.IsSchema(document))
-                        return ContractReader.ReadXsd(document, requestedRoot);
+                    if (detect && ContractReader.Detect(document) is { } contract)
+                        return ContractReader.Read(contract, document, requestedRoot);
 
                     (string rootName, DataNode root) = XmlDocumentReader.Read(document);
                     string name = NonEmpty(requestedRoot, Naming.Pascal(rootName, "Root"));
