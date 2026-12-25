@@ -1,6 +1,7 @@
 using System.ComponentModel.Composition;
 using System.Globalization;
 using ClassGenerator.Core;
+using ClassGenerator.Core.Contracts;
 using ClassGenerator.Core.Generators;
 using ClassGenerator.Core.Readers;
 using ClassGenerator.Models;
@@ -17,7 +18,7 @@ using Keys = ClassGenerator.Utils.Constants.AppConstants.SettingKeys;
 namespace ClassGenerator.UI.ClassGenerator;
 
 /// <summary>
-/// Graphical tool: paste a JSON, CSV, XML, YAML or TOML document on the left, get the matching classes
+/// Graphical tool: paste a document (JSON, CSV, XML, YAML, TOML) or a contract (JSON Schema, OpenAPI, AsyncAPI, Avro) on the left, get the matching classes
 /// (and optionally their parsing code) in C#, Go, Java, Python, Rust or TypeScript on the right.
 /// </summary>
 [Export(typeof(IGuiTool))]
@@ -224,7 +225,11 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
                                 Item("CSV", InputFormat.Csv),
                                 Item("XML", InputFormat.Xml),
                                 Item("YAML", InputFormat.Yaml),
-                                Item("TOML", InputFormat.Toml)),
+                                Item("TOML", InputFormat.Toml),
+                                Item("JSON Schema", InputFormat.JsonSchema),
+                                Item("OpenAPI / Swagger", InputFormat.OpenApi),
+                                Item("AsyncAPI", InputFormat.AsyncApi),
+                                Item("Avro (.avsc)", InputFormat.Avro)),
                         Setting("cg-delimiter")
                             .Title(Strings.Delimiter_Title)
                             .Description(Strings.Delimiter_Description)
@@ -323,7 +328,7 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
                 Strings.Output_TitleWithDetails,
                 LanguageDisplayName(request.Language),
                 result.Schema.Classes.Count,
-                CodeGeneratorFactory.FormatName(result.Schema.Format));
+                CodeGeneratorFactory.FormatName(result.Schema.Source));
 
             ShowResult(result.Code, title, token);
             _logger.LogCodeGenerated(request.Language.ToString(), result.Schema.Classes.Count, request.Input.Length);
@@ -349,7 +354,9 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
     /// </summary>
     private void UpdateInputHighlighting(GenerationRequest request)
     {
-        _input.Language(FormatDetector.Resolve(request.Format, request.Input) switch
+        // A contract is written in JSON or YAML.
+        InputFormat format = ContractReader.IsContract(request.Format) ? InputFormat.Auto : request.Format;
+        _input.Language(FormatDetector.Resolve(format, request.Input) switch
         {
             InputFormat.Json => "json",
             InputFormat.Xml => "xml",

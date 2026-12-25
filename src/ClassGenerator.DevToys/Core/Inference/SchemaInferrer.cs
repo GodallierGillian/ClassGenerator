@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ClassGenerator.Core.Contracts;
 using ClassGenerator.Core.Readers;
 using ClassGenerator.Models;
 using ClassGenerator.Resources;
@@ -39,7 +40,7 @@ internal sealed partial class SchemaInferrer
     }
 
     /// <summary>
-    /// Reads the document and infers its schema.
+    /// Reads the document and infers its schema, or reads the types a contract declares.
     /// </summary>
     /// <param name="input">Source document.</param>
     /// <param name="format">Source format; <see cref="InputFormat.Auto"/> detects it.</param>
@@ -52,37 +53,44 @@ internal sealed partial class SchemaInferrer
         if (string.IsNullOrWhiteSpace(input))
             throw new ClassGeneratorException(Strings.Error_EmptyInput);
 
+        bool detect = format == InputFormat.Auto;
         format = FormatDetector.Resolve(format, input);
         string requestedRoot = string.IsNullOrWhiteSpace(rootClassName) ? string.Empty : Naming.Pascal(rootClassName, "Root");
+
+        if (ContractReader.IsContract(format))
+            return ContractReader.Read(format, ContractReader.Load(input), requestedRoot);
 
         switch (format)
         {
             case InputFormat.Json:
             case InputFormat.Yaml:
             case InputFormat.Toml:
-            {
-                DataNode root = format switch
                 {
-                    InputFormat.Yaml => YamlDocumentReader.Read(input),
-                    InputFormat.Toml => TomlDocumentReader.Read(input),
-                    _ => JsonDocumentReader.Read(input),
-                };
-                return new SchemaInferrer(typed: true).Build(format, root, NonEmpty(requestedRoot, "Root"), ',');
-            }
+                    DataNode root = format switch
+                    {
+                        InputFormat.Yaml => YamlDocumentReader.Read(input),
+                        InputFormat.Toml => TomlDocumentReader.Read(input),
+                        _ => JsonDocumentReader.Read(input),
+                    };
+                    if (detect && ContractReader.Detect(root) is { } contract)
+                        return ContractReader.Read(contract, root, requestedRoot);
+
+                    return new SchemaInferrer(typed: true).Build(format, root, NonEmpty(requestedRoot, "Root"), ',');
+                }
 
             case InputFormat.Csv:
-            {
-                char delimiter = FormatDetector.ToChar(csvDelimiter, input);
-                ArrayNode rows = CsvDocumentReader.Read(input, delimiter);
-                return new SchemaInferrer(typed: false, lenientBooleans: true).Build(format, rows, NonEmpty(requestedRoot, "Record"), delimiter);
-            }
+                {
+                    char delimiter = FormatDetector.ToChar(csvDelimiter, input);
+                    ArrayNode rows = CsvDocumentReader.Read(input, delimiter);
+                    return new SchemaInferrer(typed: false, lenientBooleans: true).Build(format, rows, NonEmpty(requestedRoot, "Record"), delimiter);
+                }
 
             case InputFormat.Xml:
-            {
-                (string rootName, DataNode root) = XmlDocumentReader.Read(input);
-                string name = NonEmpty(requestedRoot, Naming.Pascal(rootName, "Root"));
-                return new SchemaInferrer(typed: false).Build(format, root, name, ',', rootName);
-            }
+                {
+                    (string rootName, DataNode root) = XmlDocumentReader.Read(input);
+                    string name = NonEmpty(requestedRoot, Naming.Pascal(rootName, "Root"));
+                    return new SchemaInferrer(typed: false).Build(format, root, name, ',', rootName);
+                }
 
             default:
                 throw new ArgumentOutOfRangeException(nameof(format), format, null);

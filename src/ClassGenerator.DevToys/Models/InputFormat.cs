@@ -22,4 +22,16 @@ public enum InputFormat
 
     /// <summary>TOML document.</summary>
     Toml,
+
+    /// <summary>JSON Schema, in JSON or YAML.</summary>
+    JsonSchema,
+
+    /// <summary>OpenAPI 3 or Swagger 2, in JSON or YAML.</summary>
+    OpenApi,
+
+    /// <summary>AsyncAPI 2 or 3, in JSON or YAML.</summary>
+    AsyncApi,
+
+    /// <summary>Avro schema (.avsc).</summary>
+    Avro,
 }

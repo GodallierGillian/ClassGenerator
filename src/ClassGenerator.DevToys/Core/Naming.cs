@@ -16,6 +16,8 @@ internal static class Naming
         "Any", "Boolean", "Box", "Callable", "Double", "Element", "Error", "False", "File", "Float", "Integer", "List",
         "Long", "Map", "None", "Object", "Option", "Optional", "Result", "Self", "String", "True", "TypeVar",
         "Vec", "JsonElement", "JsonNode", "Value", "Task", "Stream", "Type", "Enum", "Exception",
+        "BigDecimal", "Date", "DateOnly", "DateTime", "DateTimeOffset", "Decimal", "Dictionary", "HashMap", "LocalDate", "OffsetDateTime",
+        "Deserialize", "Serialize", "JsonProperty", "JsonMapper", "JavaTimeModule", "Err", "Ok", "Some",
     };
 
     /// <summary>

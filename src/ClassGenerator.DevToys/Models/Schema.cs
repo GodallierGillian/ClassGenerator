@@ -1,7 +1,7 @@
 namespace ClassGenerator.Models;
 
 /// <summary>
-/// Result of the type inference: every class to generate and the shape of the document root.
+/// Every type to generate and the shape of the document root.
 /// This is the language-independent input of the code generators.
 /// </summary>
 public sealed class Schema
@@ -9,7 +9,7 @@ public sealed class Schema
     /// <summary>
     /// Initializes a new instance of the <see cref="Schema"/> class.
     /// </summary>
-    /// <param name="format">Resolved source format (never <see cref="InputFormat.Auto"/>).</param>
+    /// <param name="format">Format of the data the classes are made for.</param>
     /// <param name="rootClass">Class of the document root (or of its items).</param>
     /// <param name="rootIsList">Whether the document is a list of <paramref name="rootClass"/>.</param>
     /// <param name="classes">Every class, root first.</param>
@@ -21,10 +21,20 @@ public sealed class Schema
         RootIsList = rootIsList;
         Classes = classes;
         CsvDelimiter = csvDelimiter;
+        Source = format;
     }
 
-    /// <summary>Gets the resolved source format (never <see cref="InputFormat.Auto"/>).</summary>
+    /// <summary>Gets the format of the data the classes are made for: JSON when the source is a contract.</summary>
     public InputFormat Format { get; }
+
+    /// <summary>Gets the format of the source document (never <see cref="InputFormat.Auto"/>).</summary>
+    public InputFormat Source { get; init; }
+
+    /// <summary>Gets a value indicating whether the source describes one main class, whose documents can be parsed.</summary>
+    public bool HasRoot { get; init; } = true;
+
+    /// <summary>Gets every enumeration to generate.</summary>
+    public IReadOnlyList<EnumModel> Enums { get; init; } = [];
 
     /// <summary>Gets the class of the document root, or of its items when <see cref="RootIsList"/> is true.</summary>
     public ClassModel RootClass { get; }
@@ -37,4 +47,11 @@ public sealed class Schema
 
     /// <summary>Gets the CSV column separator (',' for other formats).</summary>
     public char CsvDelimiter { get; }
+
+    /// <summary>
+    /// Tells whether a type is used by at least one field.
+    /// </summary>
+    /// <param name="kind">Kind to look for, including inside lists and dictionaries.</param>
+    /// <returns><c>true</c> when it is found.</returns>
+    public bool Uses(TypeKind kind) => Classes.Any(c => c.Fields.Any(f => f.Type.Contains(kind)));
 }
