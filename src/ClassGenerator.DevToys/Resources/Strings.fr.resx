@@ -46,7 +46,7 @@
     <value>Générateur de classes à partir de JSON, CSV, XML, YAML et TOML</value>
   </data>
   <data name="SearchKeywords" xml:space="preserve">
-    <value>json csv xml yaml yml toml schema openapi swagger asyncapi avro avsc classe modèle dto structure interface record dataclass générateur quicktype csharp c# typescript go golang python rust java parseur désérialiser schéma</value>
+    <value>json csv xml yaml yml toml schema openapi swagger asyncapi avro avsc xsd graphql sql ddl jpa entité table wsdl soap protobuf proto grpc avdl thrift flatbuffers fbs classe modèle dto structure interface record dataclass générateur quicktype csharp c# typescript go golang python rust java parseur désérialiser schéma</value>
   </data>
   <data name="Configuration_Title" xml:space="preserve">
     <value>Configuration</value>
@@ -150,6 +150,15 @@
   <data name="Error_UnknownAvroType" xml:space="preserve">
     <value>Type Avro inconnu : {0}</value>
   </data>
+  <data name="Error_InvalidSyntax" xml:space="preserve">
+    <value>{0} invalide, ligne {1} : « {2} » inattendu.</value>
+  </data>
+  <data name="Error_NotXsd" xml:space="preserve">
+    <value>Ce document n'est pas un XSD : son élément racine doit être xs:schema.</value>
+  </data>
+  <data name="Error_NotWsdl" xml:space="preserve">
+    <value>Ce document n'est pas un WSDL : son élément racine doit être definitions (1.1) ou description (2.0).</value>
+  </data>
   <data name="Error_XmlNoRoot" xml:space="preserve">
     <value>Le document XML n'a pas d'élément racine.</value>
   </data>
@@ -175,7 +184,7 @@
     <value>Impossible d'écrire « {0} » : {1}</value>
   </data>
   <data name="Cli_Description" xml:space="preserve">
-    <value>Générer des classes (C#, Go, Java, Python, Rust, TypeScript) à partir d'un document (JSON, CSV, XML, YAML, TOML) ou d'un contrat (JSON Schema, OpenAPI, AsyncAPI, Avro).</value>
+    <value>Générer des classes (C#, Go, Java, Python, Rust, TypeScript) à partir d'un document (JSON, CSV, XML, YAML, TOML) ou d'un contrat (OpenAPI, JSON Schema, XSD, SQL, Protocol Buffers…).</value>
   </data>
   <data name="Cli_Option_Input" xml:space="preserve">
     <value>Document source sous forme de texte. Pour lire un pipe, terminez par -i.</value>
@@ -187,7 +196,7 @@
     <value>Langage cible : csharp (cs), go, java, python (py), rust (rs) ou typescript (ts). Par défaut : csharp.</value>
   </data>
   <data name="Cli_Option_Format" xml:space="preserve">
-    <value>Format source : auto, json, csv, xml, yaml, toml, jsonschema, openapi, asyncapi ou avro. Par défaut : auto.</value>
+    <value>Format source : auto, json, csv, xml, yaml, toml, jsonschema, openapi, asyncapi, avro, xsd, graphql, sql, wsdl, protobuf, avroidl, thrift ou flatbuffers. Par défaut : auto.</value>
   </data>
   <data name="Cli_Option_Delimiter" xml:space="preserve">
     <value>Séparateur CSV : auto, comma, semicolon, tab, pipe ou le caractère lui-même. Par défaut : auto.</value>

@@ -34,4 +34,28 @@ public enum InputFormat
 
     /// <summary>Avro schema (.avsc).</summary>
     Avro,
+
+    /// <summary>XML schema (.xsd).</summary>
+    Xsd,
+
+    /// <summary>GraphQL schema (.graphqls).</summary>
+    GraphQl,
+
+    /// <summary>SQL script creating tables.</summary>
+    Sql,
+
+    /// <summary>WSDL 1.1 or 2.0 (SOAP).</summary>
+    Wsdl,
+
+    /// <summary>Protocol Buffers (.proto).</summary>
+    Protobuf,
+
+    /// <summary>Avro IDL (.avdl).</summary>
+    AvroIdl,
+
+    /// <summary>Apache Thrift (.thrift).</summary>
+    Thrift,
+
+    /// <summary>FlatBuffers (.fbs).</summary>
+    FlatBuffers,
 }

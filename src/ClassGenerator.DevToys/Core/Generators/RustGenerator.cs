@@ -55,14 +55,17 @@ internal sealed class RustGenerator : ICodeGenerator
                 break;
         }
 
-        if (schema.Uses(TypeKind.Date) || schema.Uses(TypeKind.DateTime))
+        bool usesDates = schema.Uses(TypeKind.Date) || schema.Uses(TypeKind.LocalDateTime) || (schema.Uses(TypeKind.DateTime) && schema.Format != InputFormat.Xml);
+        if (usesDates)
         {
             w.Line("//   chrono = { version = \"0.4\", features = [\"serde\"] }");
         }
 
         if (schema.Uses(TypeKind.Decimal))
         {
-            w.Line("//   rust_decimal = \"1\"");
+            w.Line(schema.Format == InputFormat.Xml
+                ? "//   rust_decimal = { version = \"1\", features = [\"serde-str\"] }"
+                : "//   rust_decimal = \"1\"");
         }
 
         w.Line();
@@ -84,7 +87,7 @@ internal sealed class RustGenerator : ICodeGenerator
         foreach (EnumModel model in schema.Enums)
         {
             w.Line();
-            WriteEnum(w, model);
+            WriteEnum(w, model, schema.Format);
         }
 
         if (parser)
@@ -161,15 +164,21 @@ internal sealed class RustGenerator : ICodeGenerator
     /// <summary>
     /// Writes one enumeration, read and written as text.
     /// </summary>
-    private static void WriteEnum(CodeWriter w, EnumModel model)
+    private static void WriteEnum(CodeWriter w, EnumModel model, InputFormat format)
     {
         List<string> names = CodeGeneratorFactory.EnumNames(model, v => Naming.Pascal(v, "Value"), "Self");
+        bool fromText = format == InputFormat.Xml;
         w.Line("#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]");
+        if (fromText)
+        {
+            w.Line("#[serde(try_from = \"String\", into = \"String\")]");
+        }
+
         w.Braces($"pub enum {model.Name}", () =>
         {
             for (int i = 0; i < names.Count; i++)
             {
-                if (names[i] != model.Values[i])
+                if (!fromText && names[i] != model.Values[i])
                 {
                     w.Line($"#[serde(rename = {Naming.Quote(model.Values[i])})]");
                 }
@@ -177,6 +186,47 @@ internal sealed class RustGenerator : ICodeGenerator
                 w.Line($"{names[i]},");
             }
         });
+        if (fromText)
+        {
+            WriteEnumConversions(w, model, names);
+        }
+    }
+
+    /// <summary>
+    /// Writes the conversions from and to text: quick-xml would take a repeated enumeration for a choice of elements.
+    /// </summary>
+    private static void WriteEnumConversions(CodeWriter w, EnumModel model, List<string> names)
+    {
+        w.Line();
+        w.Braces($"impl TryFrom<String> for {model.Name}", () =>
+        {
+            w.Line("type Error = String;");
+            w.Line();
+            w.Braces("fn try_from(value: String) -> Result<Self, String>", () =>
+                w.Braces("match value.as_str()", () =>
+                {
+                    for (int i = 0; i < names.Count; i++)
+                    {
+                        w.Line($"{Naming.Quote(model.Values[i])} => Ok({model.Name}::{names[i]}),");
+                    }
+
+                    w.Line($"_ => Err(format!(\"unknown {model.Name}: {{value}}\")),");
+                }));
+        });
+        w.Line();
+        w.Braces($"impl From<{model.Name}> for String", () =>
+            w.Braces($"fn from(value: {model.Name}) -> String", () =>
+            {
+                w.Line("match value {");
+                w.Indent();
+                for (int i = 0; i < names.Count; i++)
+                {
+                    w.Line($"{model.Name}::{names[i]} => {Naming.Quote(model.Values[i])}.to_string(),");
+                }
+
+                w.Dedent();
+                w.Line("}");
+            }));
     }
 
     /// <summary>
@@ -329,9 +379,10 @@ internal sealed class RustGenerator : ICodeGenerator
         TypeKind.Map => $"std::collections::HashMap<String, {TypeName(type.Element!, format)}>",
         TypeKind.Enum => type.Enum!.Name,
         TypeKind.Date => "chrono::NaiveDate",
-        TypeKind.DateTime => "chrono::DateTime<chrono::Utc>",
+        TypeKind.DateTime => format == InputFormat.Xml ? "String" : "chrono::DateTime<chrono::Utc>", // The offset of an XML date is optional.
+        TypeKind.LocalDateTime => "chrono::NaiveDateTime",
         TypeKind.Decimal => "rust_decimal::Decimal",
-        TypeKind.Binary => "Vec<u8>",
+        TypeKind.Binary => format == InputFormat.Xml ? "String" : "Vec<u8>", // Base64
         _ => format switch
         {
             InputFormat.Json => "serde_json::Value",

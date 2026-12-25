@@ -31,4 +31,13 @@ public sealed class FieldModel
 
     /// <summary>Gets the kind of XML node the field comes from.</summary>
     public XmlNodeKind XmlKind { get; }
+
+    /// <summary>Gets the namespace of the XML element, empty without one; <c>null</c> when it is the one of the class.</summary>
+    public string? XmlNamespace { get; init; }
+
+    /// <summary>Gets a value indicating whether the SQL column is in the primary key.</summary>
+    public bool IsKey { get; init; }
+
+    /// <summary>Gets a value indicating whether the database gives the value of the SQL column.</summary>
+    public bool IsGenerated { get; init; }
 }

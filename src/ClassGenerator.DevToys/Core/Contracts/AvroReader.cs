@@ -90,18 +90,28 @@ internal sealed class AvroReader(TypeRegistry types, string rootName)
                 return (TypeRef.MapOf(Convert(definition.Get("values") ?? NullNode.Instance, scope).Type), false);
         }
 
-        TypeRef result = definition.GetText("logicalType") switch
-        {
-            "date" => TypeRef.Primitive(TypeKind.Date),
-            "timestamp-millis" or "timestamp-micros" or "timestamp-nanos" => TypeRef.Primitive(TypeKind.DateTime),
-            "decimal" => TypeRef.Primitive(TypeKind.Decimal),
-            _ => type.Text == "fixed" ? TypeRef.Primitive(TypeKind.Binary) : ConvertName(type.Text, scope),
-        };
+        TypeRef result = LogicalType(definition.GetText("logicalType")) is { } logicalType
+            ? TypeRef.Primitive(logicalType)
+            : type.Text == "fixed" ? TypeRef.Primitive(TypeKind.Binary) : ConvertName(type.Text, scope);
         if (type.Text == "fixed")
             _named[FullName(definition, scope).Name] = result;
 
         return (result, type.Text == "null");
     }
+
+    /// <summary>
+    /// Gets the type a logical type stands for.
+    /// </summary>
+    /// <param name="name">Name of the logical type.</param>
+    /// <returns>The type; <c>null</c> when the underlying one has to be used.</returns>
+    public static TypeKind? LogicalType(string? name) => name switch
+    {
+        "date" => TypeKind.Date,
+        "timestamp-millis" or "timestamp-micros" or "timestamp-nanos" => TypeKind.DateTime,
+        "local-timestamp-millis" or "local-timestamp-micros" or "local-timestamp-nanos" => TypeKind.LocalDateTime,
+        "decimal" => TypeKind.Decimal,
+        _ => null,
+    };
 
     /// <summary>
     /// Converts a primitive type, or finds a type already defined.

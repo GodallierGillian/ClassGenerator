@@ -24,7 +24,7 @@ public sealed class Schema
         Source = format;
     }
 
-    /// <summary>Gets the format of the data the classes are made for: JSON when the source is a contract.</summary>
+    /// <summary>Gets the format of the data the classes are made for: XML for an XSD or a WSDL, SQL for tables, JSON for the other contracts.</summary>
     public InputFormat Format { get; }
 
     /// <summary>Gets the format of the source document (never <see cref="InputFormat.Auto"/>).</summary>
@@ -32,6 +32,9 @@ public sealed class Schema
 
     /// <summary>Gets a value indicating whether the source describes one main class, whose documents can be parsed.</summary>
     public bool HasRoot { get; init; } = true;
+
+    /// <summary>Gets a value indicating whether some XML elements are in a namespace.</summary>
+    public bool HasXmlNamespaces => Classes.Any(c => (c.XmlNamespace ?? c.XmlRootNamespace) is not null);
 
     /// <summary>Gets every enumeration to generate.</summary>
     public IReadOnlyList<EnumModel> Enums { get; init; } = [];
