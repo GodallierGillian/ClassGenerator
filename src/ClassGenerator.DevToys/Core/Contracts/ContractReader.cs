@@ -1,6 +1,10 @@
 using System.Xml.Linq;
+using ClassGenerator.Core.Contracts.Definitions;
+using ClassGenerator.Core.Contracts.Schemas;
 using ClassGenerator.Core.Readers;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Schemas;
 using ClassGenerator.Resources;
 using ClassGenerator.Utils.Exceptions;
 

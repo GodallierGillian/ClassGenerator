@@ -1,6 +1,9 @@
 using ClassGenerator.Core.Generators;
 using ClassGenerator.Core.Inference;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Generation;
+using ClassGenerator.Models.Schemas;
 using ClassGenerator.Resources;
 using ClassGenerator.Utils.Constants;
 using ClassGenerator.Utils.Exceptions;

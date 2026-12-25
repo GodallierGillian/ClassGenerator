@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Schemas;
 using ClassGenerator.Resources;
 using ClassGenerator.Utils.Exceptions;
 using YamlDotNet.Core;

@@ -1,5 +1,7 @@
 using System.Globalization;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Schemas;
 using ClassGenerator.Resources;
 using ClassGenerator.Utils.Exceptions;
 using Tomlyn;

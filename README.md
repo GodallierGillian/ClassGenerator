@@ -111,6 +111,8 @@ Download the `.nupkg` from the GitHub releases (or the build artifacts), then in
 
 ## Development
 
+Every folder has a `README.md` describing its role and files: start with [src/ClassGenerator.DevToys](src/ClassGenerator.DevToys/README.md).
+
 ```bash
 dotnet build ClassGenerator.DevToys.sln
 dotnet test ClassGenerator.DevToys.sln

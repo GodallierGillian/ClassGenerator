@@ -1,4 +1,6 @@
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
+using ClassGenerator.Models.Generation;
 
 namespace ClassGenerator.DocsCapture;
 

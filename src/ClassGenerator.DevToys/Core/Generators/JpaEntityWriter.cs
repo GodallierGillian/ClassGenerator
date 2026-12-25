@@ -1,4 +1,5 @@
 using ClassGenerator.Models;
+using ClassGenerator.Models.Schemas;
 
 namespace ClassGenerator.Core.Generators;
 

@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
 
 namespace ClassGenerator.Core.Readers;
 

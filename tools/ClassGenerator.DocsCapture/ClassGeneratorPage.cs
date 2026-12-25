@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using ClassGenerator.Core.Generators;
 using ClassGenerator.Models;
+using ClassGenerator.Models.Documents;
 using ClassGenerator.Resources;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;

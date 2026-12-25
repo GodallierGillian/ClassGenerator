@@ -35,8 +35,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The API version must be <= the installed DevToys version (2.0.9 here). -->
-    <PackageReference Include="DevToys.Api" Version="2.0.9-preview" />
+    <!-- Latest DevToys.Api: extensions built with 2.0.10 still load in DevToys 2.0.9. -->
+    <PackageReference Include="DevToys.Api" Version="2.0.10-preview" />
 
     <!-- Same version as the one shipped with DevToys 2.0.9 (YAML <> JSON tool): every extension shares the
          process, where two versions of the same library would clash. Update both together. -->
