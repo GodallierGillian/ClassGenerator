@@ -5,7 +5,7 @@ namespace ClassGenerator.Models;
 /// </summary>
 public enum InputFormat
 {
-    /// <summary>Detected from the first character: <c>{</c> / <c>[</c> is JSON, <c>&lt;</c> is XML, anything else CSV.</summary>
+    /// <summary>Detected from the first significant characters or line.</summary>
     Auto,
 
     /// <summary>JSON object or array of objects.</summary>
@@ -16,4 +16,10 @@ public enum InputFormat
 
     /// <summary>XML document.</summary>
     Xml,
+
+    /// <summary>YAML mapping or sequence of mappings.</summary>
+    Yaml,
+
+    /// <summary>TOML document.</summary>
+    Toml,
 }

@@ -3,7 +3,7 @@ using ClassGenerator.Models;
 namespace ClassGenerator.Core.Generators;
 
 /// <summary>
-/// Rust structs deriving serde. JSON: serde_json, CSV: csv, XML: quick-xml (serialize feature).
+/// Rust structs deriving serde. JSON: serde_json, CSV: csv, XML: quick-xml (serialize feature), YAML: serde_yaml_ng, TOML: toml.
 /// </summary>
 internal sealed class RustGenerator : ICodeGenerator
 {
@@ -46,6 +46,12 @@ internal sealed class RustGenerator : ICodeGenerator
                 break;
             case InputFormat.Xml:
                 w.Line("//   quick-xml = { version = \"0.37\", features = [\"serialize\"] }");
+                break;
+            case InputFormat.Yaml:
+                w.Line("//   serde_yaml_ng = \"0.10\"");
+                break;
+            case InputFormat.Toml:
+                w.Line("//   toml = \"0.9\"");
                 break;
         }
 
@@ -210,11 +216,25 @@ internal sealed class RustGenerator : ICodeGenerator
                 w.Braces($"pub fn parse_{snake}(json: &str) -> Result<{rootType}, serde_json::Error>", () =>
                     w.Line("serde_json::from_str(json)"));
                 w.Line();
-                w.Braces($"pub fn parse_{snake}_file(path: &str) -> Result<{rootType}, Box<dyn std::error::Error>>", () =>
+                WriteReadFile(w, snake, rootType);
+                break;
+
+            case InputFormat.Yaml:
+                w.Braces($"pub fn parse_{snake}(yaml: &str) -> Result<{rootType}, serde_yaml_ng::Error>", () =>
                 {
-                    w.Line("let content = std::fs::read_to_string(path)?;");
-                    w.Line($"Ok(parse_{snake}(&content)?)");
+                    w.Line("let mut value: serde_yaml_ng::Value = serde_yaml_ng::from_str(yaml)?;");
+                    w.Line("value.apply_merge()?; // Merge keys (<<).");
+                    w.Line("serde_yaml_ng::from_value(value)");
                 });
+                w.Line();
+                WriteReadFile(w, snake, rootType);
+                break;
+
+            case InputFormat.Toml:
+                w.Braces($"pub fn parse_{snake}(toml: &str) -> Result<{rootType}, toml::de::Error>", () =>
+                    w.Line("toml::from_str(toml)"));
+                w.Line();
+                WriteReadFile(w, snake, rootType);
                 break;
 
             case InputFormat.Csv:
@@ -234,13 +254,21 @@ internal sealed class RustGenerator : ICodeGenerator
                 w.Braces($"pub fn parse_{snake}(xml: &str) -> Result<{root}, quick_xml::DeError>", () =>
                     w.Line("quick_xml::de::from_str(xml)"));
                 w.Line();
-                w.Braces($"pub fn parse_{snake}_file(path: &str) -> Result<{root}, Box<dyn std::error::Error>>", () =>
-                {
-                    w.Line("let content = std::fs::read_to_string(path)?;");
-                    w.Line($"Ok(parse_{snake}(&content)?)");
-                });
+                WriteReadFile(w, snake, rootType);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Writes the function that reads a file and parses its content.
+    /// </summary>
+    private static void WriteReadFile(CodeWriter w, string snake, string rootType)
+    {
+        w.Braces($"pub fn parse_{snake}_file(path: &str) -> Result<{rootType}, Box<dyn std::error::Error>>", () =>
+        {
+            w.Line("let content = std::fs::read_to_string(path)?;");
+            w.Line($"Ok(parse_{snake}(&content)?)");
+        });
     }
 
     /// <summary>
@@ -255,7 +283,13 @@ internal sealed class RustGenerator : ICodeGenerator
         TypeKind.Boolean => "bool",
         TypeKind.List => $"Vec<{TypeName(type.Element!, format)}>",
         TypeKind.Object => type.Class!.Name,
-        _ => format == InputFormat.Json ? "serde_json::Value" : "String",
+        _ => format switch
+        {
+            InputFormat.Json => "serde_json::Value",
+            InputFormat.Yaml => "serde_yaml_ng::Value",
+            InputFormat.Toml => "toml::Value",
+            _ => "String",
+        },
     };
 
     /// <summary>

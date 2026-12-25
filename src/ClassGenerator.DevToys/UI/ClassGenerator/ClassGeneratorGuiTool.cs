@@ -17,7 +17,7 @@ using Keys = ClassGenerator.Utils.Constants.AppConstants.SettingKeys;
 namespace ClassGenerator.UI.ClassGenerator;
 
 /// <summary>
-/// Graphical tool: paste a JSON, CSV or XML document on the left, get the matching classes
+/// Graphical tool: paste a JSON, CSV, XML, YAML or TOML document on the left, get the matching classes
 /// (and optionally their parsing code) in C#, Go, Java, Python, Rust or TypeScript on the right.
 /// </summary>
 [Export(typeof(IGuiTool))]
@@ -222,7 +222,9 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
                                 Item(Strings.Format_Auto, InputFormat.Auto),
                                 Item("JSON", InputFormat.Json),
                                 Item("CSV", InputFormat.Csv),
-                                Item("XML", InputFormat.Xml)),
+                                Item("XML", InputFormat.Xml),
+                                Item("YAML", InputFormat.Yaml),
+                                Item("TOML", InputFormat.Toml)),
                         Setting("cg-delimiter")
                             .Title(Strings.Delimiter_Title)
                             .Description(Strings.Delimiter_Description)
@@ -351,6 +353,8 @@ internal sealed class ClassGeneratorGuiTool : IGuiTool, IDisposable
         {
             InputFormat.Json => "json",
             InputFormat.Xml => "xml",
+            InputFormat.Yaml => "yaml",
+            InputFormat.Toml => "ini", // The editor has no TOML highlighting.
             _ => "plaintext",
         });
     }

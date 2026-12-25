@@ -13,6 +13,9 @@ public sealed class ClassGeneratorServiceTests
     private const string Csv = "id,name,active,score\n1,Ada,true,\n2,Bob,FALSE,3.5\n";
     private const string Xml = """<library version="1"><book id="1"><title>A</title></book><book id="2"><title>B</title></book></library>""";
 
+    private const string Yaml = "id: 1\nname: Ada\nemail:\nseen: 2024-01-31\norders:\n  - total: 9.5\n  - total: 2\n    coupon: x\n";
+    private const string Toml = "id = 1\nseen = 2024-01-31\n\n[[orders]]\ntotal = 9.5\n";
+
     private readonly ClassGeneratorService _service = new();
 
     /// <summary>Every language / format pair, with and without parsing code.</summary>
@@ -21,7 +24,7 @@ public sealed class ClassGeneratorServiceTests
         var data = new TheoryData<TargetLanguage, string, bool>();
         foreach (TargetLanguage language in Enum.GetValues<TargetLanguage>())
         {
-            foreach (string input in new[] { Json, Csv, Xml })
+            foreach (string input in new[] { Json, Csv, Xml, Yaml, Toml })
             {
                 data.Add(language, input, false);
                 data.Add(language, input, true);

@@ -8,12 +8,15 @@ public enum ScalarHint
     /// <summary>Raw text (CSV cell, XML text): its type is guessed from its content.</summary>
     Untyped,
 
-    /// <summary>JSON string.</summary>
+    /// <summary>Text (quoted, or not looking like anything else in YAML).</summary>
     String,
 
-    /// <summary>JSON number.</summary>
+    /// <summary>Number.</summary>
     Number,
 
-    /// <summary>JSON boolean.</summary>
+    /// <summary>Boolean.</summary>
     Boolean,
+
+    /// <summary>Typed value without equivalent in <see cref="TypeKind"/> (TOML date or time).</summary>
+    Other,
 }

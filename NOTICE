@@ -3,3 +3,7 @@ Copyright 2026 Godallier Gillian
 
 ClassGenerator inclut des composants développés par Godallier Gillian
 (https://github.com/GodallierGillian/ClassGenerator).
+
+Le paquet contient aussi :
+- YamlDotNet (https://github.com/aaubry/YamlDotNet), licence MIT
+- Tomlyn (https://github.com/xoofx/Tomlyn), licence BSD-2-Clause

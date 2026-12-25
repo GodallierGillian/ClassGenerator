@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using ClassGenerator.Models;
 
 namespace ClassGenerator.Core.Readers;
@@ -5,25 +6,68 @@ namespace ClassGenerator.Core.Readers;
 /// <summary>
 /// Guesses the format of a document and the separator of a CSV document.
 /// </summary>
-internal static class FormatDetector
+internal static partial class FormatDetector
 {
     /// <summary>Candidate CSV separators, in order of preference when counts are equal.</summary>
     private static readonly char[] DelimiterCandidates = [',', ';', '\t', '|'];
 
     /// <summary>
-    /// Detects the format from the first significant character: <c>{</c> or <c>[</c> is JSON,
-    /// <c>&lt;</c> is XML, anything else is CSV.
+    /// Detects the format from the first significant character: <c>{</c> or <c>[</c> is JSON (unless it opens
+    /// a TOML table), <c>&lt;</c> is XML. Otherwise the first line that is not a comment tells TOML
+    /// (<c>key = value</c>) from YAML (<c>key: value</c>, <c>- item</c>); anything else is CSV.
     /// </summary>
     /// <param name="input">Source document.</param>
     /// <returns>The detected format, never <see cref="InputFormat.Auto"/>.</returns>
     public static InputFormat DetectFormat(string input)
     {
         string trimmed = input.TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
-        if (trimmed.StartsWith('{') || trimmed.StartsWith('['))
+        if (trimmed.StartsWith('<'))
+            return InputFormat.Xml;
+        if (trimmed.StartsWith('{'))
             return InputFormat.Json;
 
-        return trimmed.StartsWith('<') ? InputFormat.Xml : InputFormat.Csv;
+        string line = FirstSignificantLine(trimmed);
+        if (TomlEntryRegex().IsMatch(line) || (TomlTableRegex().IsMatch(line) && TomlEntryLineRegex().IsMatch(trimmed)))
+            return InputFormat.Toml;
+        if (trimmed.StartsWith('['))
+            return InputFormat.Json;
+
+        return YamlLineRegex().IsMatch(line) ? InputFormat.Yaml : InputFormat.Csv;
     }
+
+    /// <summary>
+    /// Gets the first line that is neither empty nor a comment (<c>#</c>, in TOML and YAML).
+    /// </summary>
+    private static string FirstSignificantLine(string text)
+    {
+        foreach (ReadOnlySpan<char> line in text.AsSpan().EnumerateLines())
+        {
+            ReadOnlySpan<char> content = line.Trim();
+            if (!content.IsEmpty && content[0] != '#')
+                return content.ToString();
+        }
+
+        return string.Empty;
+    }
+
+    private const string TomlKey = """(?:[A-Za-z0-9_-]+|"[^"]*"|'[^']*')""";
+    private const string TomlDottedKey = TomlKey + @"(?:[ \t]*\.[ \t]*" + TomlKey + ")*";
+
+    /// <summary>TOML entry: <c>key = value</c>.</summary>
+    [GeneratedRegex("^" + TomlDottedKey + @"[ \t]*=[ \t]*\S", RegexOptions.CultureInvariant)]
+    private static partial Regex TomlEntryRegex();
+
+    /// <summary>TOML entry on any line.</summary>
+    [GeneratedRegex(@"^[ \t]*" + TomlDottedKey + @"[ \t]*=[ \t]*\S", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+    private static partial Regex TomlEntryLineRegex();
+
+    /// <summary>TOML table header, <c>[server]</c> or <c>[[servers]]</c>. <c>[1]</c> is also a JSON array: an entry must follow.</summary>
+    [GeneratedRegex(@"^\[{1,2}[ \t]*" + TomlDottedKey + @"[ \t]*\]{1,2}[ \t]*(?:#.*)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex TomlTableRegex();
+
+    /// <summary>YAML directive, document start, sequence item or mapping entry. A key holding a CSV separator is a CSV header.</summary>
+    [GeneratedRegex("""^(?:%YAML |---(?:\s|$)|-\s|(?:"[^"]*"|'[^']*'|[^\s"',;|:#][^,;|\t:]*):(?:\s|$))""", RegexOptions.CultureInvariant)]
+    private static partial Regex YamlLineRegex();
 
     /// <summary>
     /// Resolves <see cref="InputFormat.Auto"/> to the detected format; returns other values unchanged.

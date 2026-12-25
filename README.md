@@ -2,7 +2,7 @@
 
 🇬🇧 English · [🇫🇷 Français](#français)
 
-Paste a **JSON, CSV or XML** document and instantly get the matching classes, structs or interfaces in
+Paste a **JSON, CSV, XML, YAML or TOML** document and instantly get the matching classes, structs or interfaces in
 **C#, Go, Java, Python, Rust or TypeScript**, with optional **parsing code**, for [DevToys 2](https://devtoys.app).
 The extension is available in **English and French** (it follows the DevToys language).
 
@@ -30,7 +30,7 @@ public class Root
 ## Features
 
 - **Sources**: JSON (comments and trailing commas tolerated), CSV with a header row (separator `,` `;` tab `|`,
-  detected automatically), XML (attributes, text, repeated elements).
+  detected automatically), XML (attributes, text, repeated elements), YAML 1.2 (anchors, merge keys), TOML.
 - **Targets** and libraries used by the parsing code:
 
   | Language   | Generated types                 | JSON                | CSV                       | XML                          |
@@ -41,6 +41,15 @@ public class Root
   | Python 3.9+| dataclasses                     | json                | csv                       | xml.etree.ElementTree        |
   | Rust       | structs deriving serde          | serde_json          | csv                       | quick-xml                    |
   | TypeScript | interfaces                      | JSON.parse          | built-in RFC 4180 parser  | DOMParser                    |
+
+  | Language   | YAML                    | TOML                    |
+  |------------|-------------------------|-------------------------|
+  | C#         | YamlDotNet              | Tomlyn                  |
+  | Go         | yaml.v3                 | go-toml v2              |
+  | Java 16+   | jackson-dataformat-yaml | jackson-dataformat-toml |
+  | Python     | PyYAML                  | tomllib (3.11+)         |
+  | Rust       | serde_yaml_ng           | toml                    |
+  | TypeScript | yaml                    | smol-toml               |
 
 - **Type inference over every sample**: `int` / `long` / `double` / `bool` / `string`, nested classes,
   lists, optional fields (key missing or `null` in one sample), values like `007` kept as text.
@@ -62,7 +71,7 @@ devtoys.cli cg --input "{\"id\": 1}" -l ts --root User
 | `--input`, `-i`     | Source document as text. Put `-i` last to read a pipe (`cat x.json \| … -i`). |
 | `--file`, `-f`      | Source file.                                                                 |
 | `--language`, `-l`  | `csharp`, `go`, `java`, `python`, `rust`, `typescript` (or `cs`, `py`, `rs`, `ts`). |
-| `--format`          | `auto` (default), `json`, `csv`, `xml`.                                      |
+| `--format`          | `auto` (default), `json`, `csv`, `xml`, `yaml`, `toml`.                       |
 | `--delimiter`, `-d` | `auto` (default), `comma`, `semicolon`, `tab`, `pipe` or the character.      |
 | `--root`, `-r`      | Root class name.                                                             |
 | `--parser`, `-p`    | Also generate the parsing code.                                              |
@@ -75,6 +84,10 @@ Exit codes: `0` success, `1` invalid option or document, `2` unexpected error.
 - XML namespaces are ignored (only local names are kept).
 - C# / XmlSerializer cannot make attributes nullable: a missing attribute gets its default value.
 - Structurally identical objects under different keys produce distinct classes.
+- YAML: one document at a time. Java: Jackson does not resolve aliases nor merge keys (`<<`).
+  TypeScript: the `yaml` library reads `007` as the number 7, although the field is typed as text.
+- TOML dates have no type of their own: they become `object`, `any`, `JsonNode`…
+- JSON, XML and CSV are suggested from the clipboard; YAML and TOML are not.
 
 ## Installation
 
@@ -114,15 +127,15 @@ tools/ClassGenerator.DocsCapture/   wiki screenshots (Playwright)
 
 ## Français
 
-Collez un document **JSON, CSV ou XML** et obtenez instantanément les classes, structures ou interfaces correspondantes
+Collez un document **JSON, CSV, XML, YAML ou TOML** et obtenez instantanément les classes, structures ou interfaces correspondantes
 en **C#, Go, Java, Python, Rust ou TypeScript**, avec en option le **code de parsing**, pour [DevToys 2](https://devtoys.app).
 L'extension est disponible en **anglais et en français** (elle suit la langue de DevToys).
 
 ### Fonctionnalités
 
 - **Sources** : JSON (commentaires et virgules finales tolérés), CSV avec ligne d'en-tête (séparateur `,` `;` tabulation `|`
-  détecté automatiquement), XML (attributs, texte, éléments répétés).
-- **Cibles** : C#, Go, Java 16+, Python 3.9+, Rust, TypeScript, avec les bibliothèques indiquées dans le tableau ci-dessus.
+  détecté automatiquement), XML (attributs, texte, éléments répétés), YAML 1.2 (ancres, clés de fusion), TOML.
+- **Cibles** : C#, Go, Java 16+, Python 3.9+, Rust, TypeScript, avec les bibliothèques indiquées dans les tableaux ci-dessus.
 - **Inférence de types sur tous les échantillons** : entiers 32/64 bits, décimaux, booléens, chaînes, classes imbriquées,
   listes, champs optionnels (clé absente ou `null`), valeurs comme `007` conservées en texte.
 - **Nommage** selon les conventions de chaque langage, mots-clés échappés, classes d'éléments de liste au singulier.
@@ -134,6 +147,10 @@ L'extension est disponible en **anglais et en français** (elle suit la langue d
 - Les espaces de noms XML sont ignorés (seuls les noms locaux sont conservés).
 - En C#, XmlSerializer ne gère pas les attributs nullables : un attribut absent prend sa valeur par défaut.
 - Des objets de même structure sous des clés différentes donnent des classes distinctes.
+- YAML : un seul document à la fois. En Java, Jackson ne résout ni les alias ni les clés de fusion (`<<`).
+  En TypeScript, la bibliothèque `yaml` lit `007` comme le nombre 7, alors que le champ est typé en texte.
+- Les dates TOML n'ont pas de type dédié : elles deviennent `object`, `any`, `JsonNode`…
+- Le presse-papiers fait proposer l'outil pour JSON, XML et CSV, pas pour YAML ni TOML.
 
 ### Installer l'extension
 

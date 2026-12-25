@@ -63,12 +63,14 @@ internal static class CodeGeneratorFactory
     /// Gets the name of a format as written in the header comment of the generated code.
     /// </summary>
     /// <param name="format">Source format.</param>
-    /// <returns>"JSON", "CSV" or "XML".</returns>
+    /// <returns>e.g. "JSON".</returns>
     internal static string FormatName(InputFormat format) => format switch
     {
         InputFormat.Json => "JSON",
         InputFormat.Csv => "CSV",
         InputFormat.Xml => "XML",
+        InputFormat.Yaml => "YAML",
+        InputFormat.Toml => "TOML",
         _ => format.ToString(),
     };
 

@@ -79,7 +79,7 @@ public sealed class ClassGeneratorCliCommandTests
     /// <summary>Invalid options or documents return exit code 1 and an error message.</summary>
     [Theory]
     [InlineData("language", "cobol")]
-    [InlineData("format", "yaml")]
+    [InlineData("format", "ini")]
     [InlineData("delimiter", "#")]
     [InlineData("input", "{ broken")]
     public async Task Invoke_InvalidValue_ReturnsOne(string option, string value)
