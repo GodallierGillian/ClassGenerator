@@ -50,6 +50,9 @@ internal sealed record Scenario(string FileName, string Input, TargetLanguage La
         new("class-generator-toml-rust.png", Toml, TargetLanguage.Rust, "pub struct Root"),
         new("class-generator-openapi-typescript.png", OpenApi, TargetLanguage.TypeScript, "export interface Order"),
         new("class-generator-avro-csharp.png", Avro, TargetLanguage.CSharp, "public class Payment"),
+        new("class-generator-xsd-csharp.png", Xsd, TargetLanguage.CSharp, "public class Invoice"),
+        new("class-generator-graphql-typescript.png", GraphQl, TargetLanguage.TypeScript, "export interface Article"),
+        new("class-generator-sql-java.png", Sql, TargetLanguage.Java, "@Entity"),
         new("class-generator-error.png", "{ \"id\": 1, \"name\": }", TargetLanguage.CSharp, ExpectedCode: null),
     ];
 
@@ -131,6 +134,50 @@ internal sealed record Scenario(string FileName, string Input, TargetLanguage La
               properties:
                 email: { type: string }
                 tags: { type: object, additionalProperties: { type: string } }
+        """;
+
+    private const string Xsd =
+        """
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:element name="invoice">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="date" type="xs:date"/>
+                <xs:element name="total" type="xs:decimal"/>
+                <xs:element name="line" type="xs:string" maxOccurs="unbounded"/>
+              </xs:sequence>
+              <xs:attribute name="number" type="xs:int" use="required"/>
+            </xs:complexType>
+          </xs:element>
+        </xs:schema>
+        """;
+
+    private const string GraphQl =
+        """
+        type Article {
+          id: ID!
+          title: String!
+          status: Status!
+          author: Author
+          tags: [String!]!
+        }
+
+        type Author {
+          name: String!
+          articles: [Article!]!
+        }
+
+        enum Status { DRAFT PUBLISHED }
+        """;
+
+    private const string Sql =
+        """
+        CREATE TABLE products (
+          id SERIAL PRIMARY KEY,
+          name VARCHAR(80) NOT NULL,
+          price NUMERIC(10, 2) NOT NULL,
+          created_at TIMESTAMP
+        );
         """;
 
     private const string Avro =

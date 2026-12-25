@@ -74,6 +74,9 @@ internal static class CodeGeneratorFactory
         InputFormat.JsonSchema => "JSON Schema",
         InputFormat.OpenApi => "OpenAPI",
         InputFormat.AsyncApi => "AsyncAPI",
+        InputFormat.Xsd => "XSD",
+        InputFormat.GraphQl => "GraphQL",
+        InputFormat.Sql => "SQL",
         _ => format.ToString(),
     };
 

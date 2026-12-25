@@ -153,18 +153,32 @@ internal sealed class ClassGeneratorPage(IPage page)
     {
         ILocator editor = Tool.Locator(".ui-text-input-wrapper[id^='cg-input']");
         ILocator textArea = editor.GetByRole(AriaRole.Textbox);
-        await textArea.FocusAsync();
-        await page.Keyboard.PressAsync("Control+A");
-        await textArea.EvaluateAsync(
-            """
-            (element, text) => {
-                const clipboardData = new DataTransfer();
-                clipboardData.setData('text/plain', text);
-                element.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+        string firstLine = text.ReplaceLineEndings("\n").Split('\n')[0].Trim();
+        for (int attempt = 1; ; attempt++)
+        {
+            await textArea.FocusAsync();
+            await page.Keyboard.PressAsync("Control+A");
+            await textArea.EvaluateAsync(
+                """
+                (element, text) => {
+                    const clipboardData = new DataTransfer();
+                    clipboardData.setData('text/plain', text);
+                    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+                }
+                """,
+                text.ReplaceLineEndings("\n"));
+            await page.Keyboard.PressAsync("Control+Home");
+
+            // The editor sometimes ignores the event while DevToys is still updating it.
+            try
+            {
+                await Expect(editor.Locator(".view-lines")).ToContainTextAsync(firstLine, new() { Timeout = 2000 });
+                return;
             }
-            """,
-            text.ReplaceLineEndings("\n"));
-        await page.Keyboard.PressAsync("Control+Home");
+            catch (PlaywrightException) when (attempt < 3)
+            {
+            }
+        }
     }
 
     /// <summary>

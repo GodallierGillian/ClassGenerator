@@ -41,6 +41,9 @@ public enum TypeKind
     /// <summary>Date and time with an offset.</summary>
     DateTime,
 
+    /// <summary>Date and time without offset (SQL).</summary>
+    LocalDateTime,
+
     /// <summary>Exact decimal number.</summary>
     Decimal,
 

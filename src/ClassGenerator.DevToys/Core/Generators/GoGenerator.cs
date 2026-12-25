@@ -43,17 +43,22 @@ internal sealed class GoGenerator : ICodeGenerator
         w.Line("package models");
 
         var imports = new SortedSet<string>(StringComparer.Ordinal);
-        if (schema.Format == InputFormat.Xml)
+        // A class that is also used by another one can have another element name there.
+        HashSet<ClassModel?> used = schema.Classes.SelectMany(c => c.Fields).Select(f => (f.Type.Element ?? f.Type).Class).ToHashSet();
+        HashSet<ClassModel> roots = schema.Classes.Where(c => c.XmlRootName is not null && !used.Contains(c)).ToHashSet();
+        if (roots.Count > 0 || (parser && schema.Format == InputFormat.Xml))
         {
             imports.Add("encoding/xml"); // xml.Name
         }
 
-        if (schema.Uses(TypeKind.DateTime))
+        if (schema.Format == InputFormat.Sql
+            ? schema.Uses(TypeKind.Date) || schema.Uses(TypeKind.DateTime) || schema.Uses(TypeKind.LocalDateTime)
+            : schema.Uses(TypeKind.DateTime) && schema.Format != InputFormat.Xml)
         {
             imports.Add("time");
         }
 
-        if (schema.Uses(TypeKind.Decimal))
+        if (schema.Uses(TypeKind.Decimal) && schema.Format == InputFormat.Json)
         {
             imports.Add("math/big");
         }
@@ -99,7 +104,7 @@ internal sealed class GoGenerator : ICodeGenerator
         foreach (ClassModel model in schema.Classes)
         {
             w.Line();
-            WriteStruct(w, schema, model, recursion);
+            WriteStruct(w, schema, model, recursion, roots.Contains(model));
         }
 
         WriteEnums(w, schema);
@@ -132,14 +137,14 @@ internal sealed class GoGenerator : ICodeGenerator
     /// <summary>
     /// Writes one struct with gofmt-aligned fields and tags.
     /// </summary>
-    private static void WriteStruct(CodeWriter w, Schema schema, ClassModel model, RecursionDetector recursion)
+    private static void WriteStruct(CodeWriter w, Schema schema, ClassModel model, RecursionDetector recursion, bool isXmlRoot)
     {
         List<string> names = FieldNames(model);
         var rows = new List<(string Name, string Type, string Tag)>();
 
-        if (schema.Format == InputFormat.Xml && model == schema.RootClass)
+        if (isXmlRoot)
         {
-            rows.Add(("XMLName", "xml.Name", $"`xml:\"{model.SourceName}\"`"));
+            rows.Add(("XMLName", "xml.Name", $"`xml:\"{model.XmlRootName}\"`"));
         }
 
         for (int i = 0; i < model.Fields.Count; i++)
@@ -203,6 +208,7 @@ internal sealed class GoGenerator : ICodeGenerator
         return format switch
         {
             InputFormat.Json or InputFormat.Yaml or InputFormat.Toml => $"`{PackageName(format)}:\"{name}{(field.Optional ? ",omitempty" : string.Empty)}\"`",
+            InputFormat.Sql => $"`db:\"{name}\"`",
             InputFormat.Csv => $"`csv:\"{name}\"`",
             _ => field.XmlKind switch
             {
@@ -227,14 +233,15 @@ internal sealed class GoGenerator : ICodeGenerator
             TypeKind.Object => type.Class!.Name,
             TypeKind.Map => "map[string]" + TypeName(type.Element!, optional: false, format),
             TypeKind.Enum => type.Enum!.Name,
-            TypeKind.Date => "string", // time.Time does not read a date alone.
-            TypeKind.DateTime => "time.Time",
-            TypeKind.Decimal => "*big.Rat",
-            TypeKind.Binary => "[]byte",
+            TypeKind.Date => format == InputFormat.Sql ? "time.Time" : "string", // time.Time does not read a date alone from a document.
+            TypeKind.DateTime => format == InputFormat.Xml ? "string" : "time.Time", // The offset of an XML date is optional.
+            TypeKind.LocalDateTime => "time.Time",
+            TypeKind.Decimal => format == InputFormat.Json ? "*big.Rat" : "string", // Go has no decimal type: the text is exact.
+            TypeKind.Binary => format == InputFormat.Xml ? "string" : "[]byte", // encoding/xml does not decode Base64.
             _ => IsTyped(format) ? "any" : "string",
         };
 
-        bool pointer = optional && type.Kind is not (TypeKind.List or TypeKind.Map or TypeKind.Binary or TypeKind.Decimal) && !(type.Kind == TypeKind.Any && IsTyped(format));
+        bool pointer = optional && type.Kind != TypeKind.List && !name.StartsWith("map[", StringComparison.Ordinal) && name[0] != '*' && name != "[]byte" && !(type.Kind == TypeKind.Any && IsTyped(format));
         return pointer ? "*" + name : name;
     }
 

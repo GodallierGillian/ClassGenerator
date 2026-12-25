@@ -34,4 +34,13 @@ public enum InputFormat
 
     /// <summary>Avro schema (.avsc).</summary>
     Avro,
+
+    /// <summary>XML schema (.xsd).</summary>
+    Xsd,
+
+    /// <summary>GraphQL schema (.graphqls).</summary>
+    GraphQl,
+
+    /// <summary>SQL script creating tables.</summary>
+    Sql,
 }
