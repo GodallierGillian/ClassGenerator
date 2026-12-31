@@ -40,7 +40,7 @@
 
     <!-- Same version as the one shipped with DevToys 2.0.9 (YAML <> JSON tool): every extension shares the
          process, where two versions of the same library would clash. Update both together. -->
-    <PackageReference Include="YamlDotNet" Version="[13.7.1]" GeneratePathProperty="true" />
+    <PackageReference Include="YamlDotNet" Version="[18.1.2]" GeneratePathProperty="true" />
     <PackageReference Include="Tomlyn" Version="2.11.6" GeneratePathProperty="true" />
   </ItemGroup>
 
